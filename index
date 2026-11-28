@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>나만의 독서친구 햄북이</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: DungGeunMo for retro pixel vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=DungGeunMo&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'DungGeunMo', monospace;
+            background: linear-gradient(135deg, #fbcfe8 0%, #e0e7ff 100%);
+            user-select: none;
+            -webkit-user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        .pixel-box {
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.2);
+            border: 3px solid #1f2937;
+        }
+        .pixel-btn {
+            box-shadow: 0 4px 0 #1f2937;
+            transition: all 0.1s ease;
+            cursor: pointer;
+        }
+        .pixel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #1f2937;
+        }
+        .seed-icon {
+            display: inline-block;
+            vertical-align: -0.18em;
+            flex-shrink: 0;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes bounce-short {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .animate-float {
+            animation: float 2.5s ease-in-out infinite;
+        }
+        .animate-bounce-short {
+            animation: bounce-short 0.6s ease-in-out infinite;
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3">
+
+    <!-- 메인 컨테이너 (모바일 화면 폭에 철저히 맞춤) -->
+    <div class="w-full max-w-sm bg-amber-50 rounded-3xl p-4 pixel-box flex flex-col items-center relative overflow-hidden">
+        
+        <!-- 상단 헤더: 이름 및 레벨 -->
+        <div class="w-full flex justify-between items-center mb-3 bg-white/80 p-3 rounded-xl border-2 border-gray-800">
+            <div>
+                <h1 id="pet-name" class="text-base font-bold text-gray-800">햄북이</h1>
+                <p id="pet-stage" class="text-xs text-purple-600 font-bold">LV.1 아기 햄스터</p>
+            </div>
+            <div class="text-right">
+                <span id="game-time" class="text-[11px] text-gray-500">생존: 0분</span>
+                <div id="coin-display" class="text-xs font-bold text-amber-600">🪙 100G</div>
+            </div>
+        </div>
+
+        <!-- 상태 게이지 바 섹션 (장소별 맞춤 그래프 + 나머지 숫자 퍼센트) -->
+        <div class="w-full space-y-2 mb-3 bg-white/60 p-2.5 rounded-xl border-2 border-gray-800">
+            <!-- 포만감 (주방에서만 그래프 표시) -->
+            <div id="stat-box-hunger">
+                <div class="flex justify-between text-[11px] font-bold text-gray-700 mb-0.5">
+                    <span class="inline-flex items-center gap-1">
+                        <svg viewBox="0 0 100 100" class="seed-icon w-3.5 h-3.5" aria-hidden="true">
+                            <path d="M18,20 C48,14 82,42 86,74 C88,88 74,94 60,88 C32,76 12,44 18,20 Z" fill="#e6d89c"/>
+                            <path d="M18,20 C38,24 66,46 80,82 C76,86 71,87 68,86 C52,58 32,34 18,20 Z" fill="#463f32"/>
+                            <path d="M18,20 C24,42 42,68 64,88 C59,87 54,84 50,80 C34,62 22,40 18,20 Z" fill="#463f32"/>
+                            <path d="M18,20 C17,34 25,54 42,74 C38,70 34,65 31,60 C21,45 17,31 18,20 Z" fill="#463f32"/>
+                            <path d="M18,20 C46,20 74,42 84,70 C85,74 84,78 82,80 C70,48 44,26 18,20 Z" fill="#463f32"/>
+                        </svg>
+                        <span>포만감</span>
+                    </span>
+                    <span id="hunger-val">80%</span>
+                </div>
+                <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
+                    <div id="hunger-bar" class="bg-red-400 h-full transition-all duration-300" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- 행복도 (도서관에서만 그래프 표시) -->
+            <div id="stat-box-happiness">
+                <div class="flex justify-between text-[11px] font-bold text-gray-700 mb-0.5">
+                    <span>⭐ 행복도</span>
+                    <span id="happiness-val">80%</span>
+                </div>
+                <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
+                    <div id="happiness-bar" class="bg-yellow-400 h-full transition-all duration-300" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- 에너지 (침실에서만 그래프 표시) -->
+            <div id="stat-box-energy">
+                <div class="flex justify-between text-[11px] font-bold text-gray-700 mb-0.5">
+                    <span>⚡ 에너지</span>
+                    <span id="energy-val">80%</span>
+                </div>
+                <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
+                    <div id="energy-bar" class="bg-blue-400 h-full transition-all duration-300" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <!-- 청결도 (침실에서만 그래프 표시) -->
+            <div id="stat-box-clean">
+                <div class="flex justify-between text-[11px] font-bold text-gray-700 mb-0.5">
+                    <span>✨ 청결도</span>
+                    <span id="clean-val">100%</span>
+                </div>
+                <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
+                    <div id="clean-bar" class="bg-green-400 h-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- 나머지 게이지 숫자 퍼센트 요약 줄 -->
+            <div id="compact-stats-row" class="pt-1.5 border-t border-gray-300 flex justify-around items-center text-[11px] font-bold text-gray-700">
+                <span id="mini-hunger" class="inline-flex items-center gap-0.5">
+                    <svg viewBox="0 0 100 100" class="seed-icon w-3.5 h-3.5" aria-hidden="true">
+                        <path d="M18,20 C48,14 82,42 86,74 C88,88 74,94 60,88 C32,76 12,44 18,20 Z" fill="#e6d89c"/>
+                        <path d="M18,20 C38,24 66,46 80,82 C76,86 71,87 68,86 C52,58 32,34 18,20 Z" fill="#463f32"/>
+                        <path d="M18,20 C24,42 42,68 64,88 C59,87 54,84 50,80 C34,62 22,40 18,20 Z" fill="#463f32"/>
+                        <path d="M18,20 C17,34 25,54 42,74 C38,70 34,65 31,60 C21,45 17,31 18,20 Z" fill="#463f32"/>
+                        <path d="M18,20 C46,20 74,42 84,70 C85,74 84,78 82,80 C70,48 44,26 18,20 Z" fill="#463f32"/>
+                    </svg>
+                    <span>80%</span>
+                </span>
+                <span id="mini-happiness">⭐ 80%</span>
+                <span id="mini-energy">⚡ 80%</span>
+                <span id="mini-clean">✨ 100%</span>
+            </div>
+        </div>
+
+        <!-- 장소 이동 버튼 탭 -->
+        <div class="grid grid-cols-3 gap-1.5 w-full mb-2.5">
+            <button id="tab-kitchen" onclick="changeRoom('kitchen')" class="pixel-btn bg-orange-200 hover:bg-orange-300 text-gray-800 font-bold py-1.5 px-1 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-1">
+                <span>🍽️</span> 주방
+            </button>
+            <button id="tab-library" onclick="changeRoom('library')" class="pixel-btn bg-amber-300 hover:bg-amber-400 text-gray-800 font-bold py-1.5 px-1 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-1">
+                <span>📚</span> 도서관
+            </button>
+            <button id="tab-bedroom" onclick="changeRoom('bedroom')" class="pixel-btn bg-indigo-200 hover:bg-indigo-300 text-gray-800 font-bold py-1.5 px-1 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-1">
+                <span>🛏️</span> 침실
+            </button>
+        </div>
+
+        <!-- 캐릭터 디스플레이 화면 (장소별 테마 변경) -->
+        <div id="room-container" class="w-full h-56 bg-amber-100 rounded-2xl border-4 border-gray-800 relative flex flex-col items-center justify-center mb-3 overflow-hidden transition-colors duration-500">
+            <!-- 배경 장소별 데코레이션 -->
+            <div id="room-deco-left" class="absolute top-2 left-3 text-[10px] font-bold text-amber-800 opacity-60">📚 📖 📗</div>
+            <div id="room-deco-right" class="absolute top-2 right-3 text-[10px] font-bold text-amber-800 opacity-60 flex items-center gap-1">📙 📚 📕</div>
+            <div id="room-effect" class="absolute inset-0 pointer-events-none flex items-center justify-center text-3xl z-20"></div>
+
+            <!-- 도서관 전용: 햄북이 옆 독서 감상문 달력 그림 -->
+            <button id="library-calendar-btn" onclick="openCalendarModal()" title="독서 감상문 달력 보기" class="hidden absolute right-2.5 bottom-3.5 z-30 cursor-pointer hover:scale-105 active:scale-95 transition-transform flex flex-col items-center">
+                <svg viewBox="0 0 64 68" class="w-12 h-13 drop-shadow-md">
+                    <rect x="6" y="10" width="52" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
+                    <path d="M6,16 Q6,10 12,10 L52,10 Q58,10 58,16 L58,23 L6,23 Z" fill="#f43f5e" stroke="#1f2937" stroke-width="2.5"/>
+                    <rect x="16" y="4" width="6" height="10" rx="2" fill="#fbbf24" stroke="#1f2937" stroke-width="2"/>
+                    <rect x="42" y="4" width="6" height="10" rx="2" fill="#fbbf24" stroke="#1f2937" stroke-width="2"/>
+                    <rect x="13" y="29" width="8" height="7" rx="1.5" fill="#fde68a" stroke="#1f2937" stroke-width="1.2"/>
+                    <rect x="28" y="29" width="8" height="7" rx="1.5" fill="#bfdbfe" stroke="#1f2937" stroke-width="1.2"/>
+                    <rect x="43" y="29" width="8" height="7" rx="1.5" fill="#bbf7d0" stroke="#1f2937" stroke-width="1.2"/>
+                    <rect x="13" y="42" width="8" height="7" rx="1.5" fill="#fbcfe8" stroke="#1f2937" stroke-width="1.2"/>
+                    <rect x="28" y="42" width="8" height="7" rx="1.5" fill="#ddd6fe" stroke="#1f2937" stroke-width="1.2"/>
+                    <text id="calendar-badge-count" x="47" y="48.5" text-anchor="middle" font-size="8" font-weight="bold" fill="#1f2937">0</text>
+                </svg>
+                <span class="mt-0.5 bg-white/95 border border-gray-800 rounded px-1 py-0.2 text-[8px] font-bold text-gray-800 shadow-sm whitespace-nowrap">독서 감상문 달력</span>
+            </button>
+
+            <!-- 침실 전용 독서 보상 인테리어 모형 SVG 레이어 (서로 다른 책 3권마다 추가) -->
+            <svg id="bedroom-decor-svg" viewBox="0 0 360 220" class="hidden absolute inset-0 w-full h-full pointer-events-none z-10">
+                <!-- 1) 서로 다른 책 3권: 독서 상장 액자 모형 (좌측 상단) -->
+                <g id="decor-model-1" style="display: none;">
+                    <rect x="20" y="34" width="54" height="42" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
+                    <rect x="25" y="39" width="44" height="32" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
+                    <line x1="31" y1="47" x2="63" y2="47" stroke="#78350f" stroke-width="1.5"/>
+                    <line x1="33" y1="53" x2="61" y2="53" stroke="#92400e" stroke-width="1.2"/>
+                    <circle cx="47" cy="62" r="5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/>
+                    <polygon points="45,66 43,73 47,70 51,73 49,66" fill="#dc2626"/>
+                </g>
+
+                <!-- 2) 서로 다른 책 6권: 황금 독서 트로피 모형 (우측 상단) -->
+                <g id="decor-model-2" style="display: none;">
+                    <rect x="288" y="68" width="32" height="7" rx="1.5" fill="#78350f" stroke="#1f2937" stroke-width="1.8"/>
+                    <rect x="294" y="61" width="20" height="7" fill="#eab308" stroke="#1f2937" stroke-width="1.5"/>
+                    <rect x="301" y="54" width="6" height="8" fill="#facc15" stroke="#1f2937" stroke-width="1.5"/>
+                    <path d="M291,36 L317,36 L314,50 Q304,56 294,50 Z" fill="#fde047" stroke="#1f2937" stroke-width="2"/>
+                    <path d="M291,39 Q285,39 285,44 Q285,49 293,49" fill="none" stroke="#eab308" stroke-width="2.2"/>
+                    <path d="M317,39 Q323,39 323,44 Q323,49 315,49" fill="none" stroke="#eab308" stroke-width="2.2"/>
+                    <circle cx="304" cy="43" r="3" fill="#fef08a"/>
+                </g>
+
+                <!-- 3) 서로 다른 책 9권: 독서왕 금메달 모형 (좌측 하단) -->
+                <g id="decor-model-3" style="display: none;">
+                    <polygon points="34,154 41,170 45,170 39,154" fill="#3b82f6" stroke="#1f2937" stroke-width="1.2"/>
+                    <polygon points="56,154 49,170 45,170 51,154" fill="#ef4444" stroke="#1f2937" stroke-width="1.2"/>
+                    <circle cx="45" cy="179" r="11" fill="#facc15" stroke="#1f2937" stroke-width="2"/>
+                    <circle cx="45" cy="179" r="7.5" fill="none" stroke="#ca8a04" stroke-width="1.2"/>
+                    <polygon points="45,174 46.8,177.8 51,178.3 48,181.2 48.7,185.3 45,183.3 41.3,185.3 42,181.2 39,178.3 43.2,177.8" fill="#fef9c3"/>
+                </g>
+
+                <!-- 4) 서로 다른 책 12권: 탐험 지구본 모형 (우측 하단) -->
+                <g id="decor-model-4" style="display: none;">
+                    <rect x="294" y="191" width="22" height="5" rx="1.5" fill="#78350f" stroke="#1f2937" stroke-width="1.5"/>
+                    <line x1="305" y1="186" x2="305" y2="191" stroke="#4b5563" stroke-width="2.5"/>
+                    <path d="M291,170 A15,15 0 0,0 319,170" fill="none" stroke="#d97706" stroke-width="2.2"/>
+                    <circle cx="305" cy="170" r="12" fill="#38bdf8" stroke="#1f2937" stroke-width="2"/>
+                    <path d="M299,164 Q303,163 305,167 Q301,170 298,168 Z" fill="#4ade80"/>
+                    <path d="M308,171 Q312,170 313,175 Q309,177 307,174 Z" fill="#4ade80"/>
+                </g>
+
+                <!-- 5) 서로 다른 책 15권: 독서왕 왕관 스탠드 모형 (중앙 상단) -->
+                <g id="decor-model-5" style="display: none;">
+                    <ellipse cx="180" cy="44" rx="22" ry="6" fill="#f472b6" stroke="#1f2937" stroke-width="1.8"/>
+                    <polygon points="164,42 168,26 180,36 192,26 196,42" fill="#fbbf24" stroke="#1f2937" stroke-width="2"/>
+                    <circle cx="168" cy="24" r="2.2" fill="#ef4444"/>
+                    <circle cx="180" cy="21" r="2.5" fill="#3b82f6"/>
+                    <circle cx="192" cy="24" r="2.2" fill="#10b981"/>
+                </g>
+            </svg>
+
+            <!-- 청소 아이템 영역 -->
+            <div id="poop-zone" class="absolute bottom-2 left-3 flex space-x-1 z-20"></div>
+
+            <!-- 캐릭터 본체 -->
+            <div id="character-wrapper" class="relative flex flex-col items-center animate-float cursor-pointer z-20 mt-5" onclick="pokePet()">
+                
+                <!-- 말풍선 -->
+                <div id="speech-bubble" class="absolute -top-11 bg-white px-2.5 py-0.5 rounded-full border-2 border-gray-800 text-[11px] font-bold shadow-md whitespace-nowrap z-30 flex items-center gap-1">
+                    안녕! 같이 책 읽으러 가자! 📚
+                </div>
+                
+                <!-- 캐릭터 그래픽 (SVG) -->
+                <div id="pet-svg-container" class="w-32 h-32 flex items-center justify-center z-10 relative">
+                    
+                    <!-- 캐릭터 좌측 하단에 고유한 책 제목들만 차곡차곡 쌓이는 책더미 영역 (도서관에서만 표시) -->
+                    <div id="stacked-books-zone" class="absolute -left-9 bottom-0 flex flex-col-reverse items-start space-y-reverse space-y-[-7px] z-30 pointer-events-none">
+                        <!-- JS로 고유 책 아이콘들이 아래에서 위로 쌓임 -->
+                    </div>
+
+                    <svg id="pet-svg" viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+                        <!-- 귀 -->
+                        <circle cx="35" cy="35" r="16" fill="#d97706" stroke="#1f2937" stroke-width="3"/>
+                        <circle cx="35" cy="35" r="9" fill="#fbcfe8"/>
+                        <circle cx="85" cy="35" r="16" fill="#d97706" stroke="#1f2937" stroke-width="3"/>
+                        <circle cx="85" cy="35" r="9" fill="#fbcfe8"/>
+
+                        <!-- 몸체 -->
+                        <ellipse cx="60" cy="70" rx="35" ry="32" fill="#fbbf24" stroke="#1f2937" stroke-width="3"/>
+                        <!-- 배 패치 -->
+                        <ellipse cx="60" cy="75" rx="24" ry="20" fill="#fef3c7"/>
+
+                        <!-- 볼 홍조 -->
+                        <circle cx="40" cy="70" r="5" fill="#f43f5e" opacity="0.6"/>
+                        <circle cx="80" cy="70" r="5" fill="#f43f5e" opacity="0.6"/>
+
+                        <!-- 눈 -->
+                        <circle cx="48" cy="62" r="4" fill="#1f2937"/>
+                        <circle cx="72" cy="62" r="4" fill="#1f2937"/>
+                        <circle cx="46" cy="60" r="1.5" fill="#ffffff"/>
+                        <circle cx="70" cy="60" r="1.5" fill="#ffffff"/>
+
+                        <!-- 코 및 입 -->
+                        <ellipse cx="60" cy="68" rx="3" ry="2" fill="#1f2937"/>
+                        <path id="pet-mouth" d="M55,73 Q60,78 65,73" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <!-- 레벨별 장신구 그룹 -->
+                        <g id="acc-glasses" style="display: none;">
+                            <rect x="38" y="53" width="18" height="14" rx="3" fill="none" stroke="#1f2937" stroke-width="2.5"/>
+                            <rect x="64" y="53" width="18" height="14" rx="3" fill="none" stroke="#1f2937" stroke-width="2.5"/>
+                            <line x1="56" y1="60" x2="64" y2="60" stroke="#1f2937" stroke-width="2.5"/>
+                        </g>
+
+                        <g id="acc-hat-book" style="display: none;">
+                            <polygon points="42,30 78,30 83,40 37,40" fill="#4f46e5" stroke="#1f2937" stroke-width="2.5"/>
+                            <rect x="32" y="40" width="56" height="5" rx="2" fill="#4f46e5" stroke="#1f2937" stroke-width="2.5"/>
+                            <path d="M42,92 L60,82 L78,92 L60,102 Z" fill="#ef4444" stroke="#1f2937" stroke-width="2"/>
+                            <line x1="60" y1="82" x2="60" y2="102" stroke="#1f2937" stroke-width="2"/>
+                        </g>
+
+                        <g id="acc-crown" style="display: none;">
+                            <polygon points="45,26 50,12 60,22 70,12 75,26" fill="#fbbf24" stroke="#1f2937" stroke-width="2.5"/>
+                            <circle cx="50" cy="16" r="2" fill="#ef4444"/>
+                            <circle cx="60" cy="20" r="2" fill="#3b82f6"/>
+                            <circle cx="70" cy="16" r="2" fill="#10b981"/>
+                            <text x="22" y="50" font-size="14">✨</text>
+                            <text x="85" y="50" font-size="14">✨</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 장소별 상호작용 액션 버튼 영역 -->
+        <div class="w-full mb-2">
+            <!-- 1. 주방 전용 액션 -->
+            <div id="actions-kitchen" class="hidden w-full">
+                <button onclick="feedPet()" class="w-full pixel-btn bg-red-300 hover:bg-red-400 text-gray-800 font-bold py-2.5 px-2 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-2">
+                    <svg viewBox="0 0 100 100" class="seed-icon w-4 h-4" aria-hidden="true">
+                        <path d="M18,20 C48,14 82,42 86,74 C88,88 74,94 60,88 C32,76 12,44 18,20 Z" fill="#e6d89c"/>
+                        <path d="M18,20 C38,24 66,46 80,82 C76,86 71,87 68,86 C52,58 32,34 18,20 Z" fill="#463f32"/>
+                        <path d="M18,20 C24,42 42,68 64,88 C59,87 54,84 50,80 C34,62 22,40 18,20 Z" fill="#463f32"/>
+                        <path d="M18,20 C17,34 25,54 42,74 C38,70 34,65 31,60 C21,45 17,31 18,20 Z" fill="#463f32"/>
+                        <path d="M18,20 C46,20 74,42 84,70 C85,74 84,78 82,80 C70,48 44,26 18,20 Z" fill="#463f32"/>
+                    </svg>
+                    <span>맛있는 해바라기 씨 주기 (-15G)</span>
+                </button>
+            </div>
+
+            <!-- 2. 도서관 전용 액션 -->
+            <div id="actions-library" class="w-full">
+                <button onclick="playWithPet()" class="w-full pixel-btn bg-yellow-300 hover:bg-yellow-400 text-gray-800 font-bold py-2.5 px-2 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-2">
+                    <span class="text-base">📚</span>
+                    <span>함께 책읽기 (행복도 +25%)</span>
+                </button>
+            </div>
+
+            <!-- 3. 침실 전용 액션 (같은 열에 균등 배치) -->
+            <div id="actions-bedroom" class="hidden grid-cols-2 gap-2 w-full items-stretch">
+                <button id="sleep-btn" onclick="sleepPet()" class="w-full h-10 pixel-btn bg-blue-300 hover:bg-blue-400 text-gray-800 font-bold px-2 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-1.5">
+                    <span class="text-sm">💤</span>
+                    <span id="sleep-btn-text">재우기</span>
+                </button>
+                <button onclick="cleanPet()" class="w-full h-10 pixel-btn bg-green-300 hover:bg-green-400 text-gray-800 font-bold px-2 rounded-xl border-2 border-gray-800 text-xs flex items-center justify-center gap-1.5">
+                    <span class="text-sm">✨</span>
+                    <span>청소하기</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 독서 감상문 입력 섹션 (도서관 장소일 때만 표시) -->
+        <div id="library-review-section" class="w-full bg-white/70 p-2.5 rounded-xl border-2 border-gray-800">
+            <div class="flex flex-col gap-1.5 mb-1.5">
+                <input type="text" id="book-title-input" placeholder="읽은 책 제목" class="w-full px-2.5 py-1.5 text-xs border-2 border-gray-800 rounded-lg focus:outline-none bg-white">
+                <input type="text" id="book-review-input" placeholder="한 줄 감상문을 남겨 봐!" class="w-full px-2.5 py-1.5 text-xs border-2 border-gray-800 rounded-lg focus:outline-none bg-white" onkeypress="if(event.key==='Enter') submitReview()">
+            </div>
+            <button onclick="submitReview()" class="w-full pixel-btn bg-purple-300 hover:bg-purple-400 text-gray-800 font-bold py-1.5 rounded-lg border-2 border-gray-800 text-xs">
+                독서 감상문 작성하기
+            </button>
+        </div>
+
+    </div>
+
+    <!-- 독서 감상문 달력 모달 (날짜별로 열고 닫기 가능) -->
+    <div id="calendar-modal" class="fixed inset-0 bg-black/45 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-amber-50 rounded-2xl p-4 pixel-box max-w-xs w-full text-left">
+            <div class="flex justify-between items-center mb-2.5 pb-1.5 border-b-2 border-gray-800">
+                <h3 class="text-xs font-bold text-gray-800">📅 독서 감상문 달력</h3>
+                <button onclick="closeCalendarModal()" class="pixel-btn bg-rose-200 hover:bg-rose-300 text-gray-800 font-bold px-2 py-0.5 rounded-lg border-2 border-gray-800 text-[10px]">닫기</button>
+            </div>
+            <div id="calendar-daily-list" class="max-h-64 overflow-y-auto space-y-2 text-xs text-gray-700 pr-0.5">
+                <p class="text-gray-400 italic text-center py-4">아직 달력에 기록된 책이 없어!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 커스텀 메시지 박스 -->
+    <div id="msg-box" class="fixed inset-0 bg-black/40 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-4 pixel-box max-w-xs w-full text-center">
+            <p id="msg-text" class="text-xs font-bold text-gray-800 mb-3 leading-relaxed whitespace-pre-line">알림 메시지 내용</p>
+            <button onclick="closeMsgBox()" class="pixel-btn bg-amber-300 hover:bg-amber-400 font-bold px-4 py-1.5 rounded-xl border-2 border-gray-800 text-xs">확인</button>
+        </div>
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        const PROGRAM_VERSION = "햄북이 프로그램 15";
+        const PET_DISPLAY_NAME = "햄북이";
+        const STORAGE_KEY = 'LIBRARY_HAMSTER_HAMBUKI_V15';
+        const LEVEL4_ENDING_MSG = "와아, 정말 고마워! 🎉\n네가 같이 책을 읽어 주고 재미있는 감상문도 써 준 덕분에 햄북이는 매일매일 책 읽는 멋진 습관을 갖게 되었어! 📚✨\n\n책 속에는 신기한 모험이랑 재미있는 이야기가 가득하대! 우리 앞으로도 도서관에서 멋진 책들을 하나씩 펼쳐 보자. 넌 정말 최고의 독서 친구야! 👑🐹💛";
+        const LOW_STAT_THRESHOLD = 20;
+
+        // 업로드된 줄무늬 해바라기 씨 SVG 아이콘 생성 헬퍼
+        function getSeedSvgHtml(sizeClass = "w-3.5 h-3.5") {
+            return `<svg viewBox="0 0 100 100" class="seed-icon ${sizeClass}" aria-hidden="true">
+                <path d="M18,20 C48,14 82,42 86,74 C88,88 74,94 60,88 C32,76 12,44 18,20 Z" fill="#e6d89c"/>
+                <path d="M18,20 C38,24 66,46 80,82 C76,86 71,87 68,86 C52,58 32,34 18,20 Z" fill="#463f32"/>
+                <path d="M18,20 C24,42 42,68 64,88 C59,87 54,84 50,80 C34,62 22,40 18,20 Z" fill="#463f32"/>
+                <path d="M18,20 C17,34 25,54 42,74 C38,70 34,65 31,60 C21,45 17,31 18,20 Z" fill="#463f32"/>
+                <path d="M18,20 C46,20 74,42 84,70 C85,74 84,78 82,80 C70,48 44,26 18,20 Z" fill="#463f32"/>
+            </svg>`;
+        }
+        
+        let pet = {
+            name: PET_DISPLAY_NAME,
+            level: 1,         
+            hunger: 80,       
+            happiness: 80,    
+            energy: 80,       
+            cleanliness: 100, 
+            coins: 100,       
+            ageSeconds: 0,    
+            growthSeconds: 0,
+            isSleeping: false,
+            isSick: false,    
+            poopCount: 0,
+            currentRoom: 'library',
+            lastSavedTime: Date.now(), 
+            reviews: []       
+        };
+
+        const stages = [
+            { level: 1, title: "LV.1 아기 햄스터" },
+            { level: 2, title: "LV.2 꼬마 사서 햄스터" },
+            { level: 3, title: "LV.3 모범 사서 햄스터" },
+            { level: 4, title: "LV.4 대도서관 마스터" }
+        ];
+
+        const roomConfig = {
+            kitchen: {
+                bgClass: "bg-orange-100",
+                decoLeft: "🍳 🧀 🥕",
+                decoRightHtml: `${getSeedSvgHtml("w-3 h-3")} 🍎 🍞`,
+                greetingHtml: `주방에선 해바라기 씨를 줄 수 있어요! ${getSeedSvgHtml("w-3.5 h-3.5")}`
+            },
+            library: {
+                bgClass: "bg-amber-100",
+                decoLeft: "📚 📖 📗",
+                decoRightHtml: "📙 📚 📕",
+                greetingHtml: "옆에 독서 감상문 달력을 눌러 봐! 📅"
+            },
+            bedroom: {
+                bgClass: "bg-indigo-100",
+                decoLeft: "🌙 ⭐ 🧸",
+                decoRightHtml: "🛏️ 💤 🕯️",
+                greetingHtml: "침실에선 재우거나 청소할 수 있어! 💤"
+            }
+        };
+
+        let openCalendarDates = {};
+        let periodicHintStep = 0;
+
+        function getLowStatCount() {
+            const stats = [pet.hunger, pet.happiness, pet.energy, pet.cleanliness];
+            return stats.filter(val => val <= LOW_STAT_THRESHOLD).length;
+        }
+
+        function isGrowthPaused() {
+            return getLowStatCount() >= 2;
+        }
+
+        // 우선순위: 포만감 -> 행복도 -> 에너지(재우기) -> 청결도(청소하기)
+        function getPrioritySpeechHtml() {
+            if (pet.hunger <= LOW_STAT_THRESHOLD) {
+                return `꼬르륵... 배고파요! ${getSeedSvgHtml("w-3.5 h-3.5")}`;
+            }
+            if (pet.happiness <= LOW_STAT_THRESHOLD) {
+                return "같이 재미있는 책 읽고 싶어요! 📖";
+            }
+            if (pet.energy <= LOW_STAT_THRESHOLD) {
+                return "하아암... 포근히 자고 싶어요! 💤";
+            }
+            if (pet.cleanliness <= LOW_STAT_THRESHOLD) {
+                return "방이 살짝 지저분해요, 청소해 줘요! 🧹";
+            }
+            return null;
+        }
+
+        function setSpeechBubbleHtml(html) {
+            const priorityHtml = getPrioritySpeechHtml();
+            if (priorityHtml) {
+                speechBubble.innerHTML = priorityHtml;
+                return;
+            }
+            speechBubble.innerHTML = html;
+        }
+
+        function updateSurvivalTimeDisplay() {
+            const totalMinutes = Math.floor(pet.ageSeconds / 60);
+            const activeMinutes = Math.floor((pet.growthSeconds ?? pet.ageSeconds) / 60);
+            if (isGrowthPaused()) {
+                gameTimeDisplay.innerText = `생존: ${activeMinutes}분 (멈춤)`;
+                gameTimeDisplay.className = "text-[11px] font-bold text-rose-600";
+            } else {
+                gameTimeDisplay.innerText = `생존: ${activeMinutes}분`;
+                gameTimeDisplay.className = "text-[11px] text-gray-500";
+                if (totalMinutes > activeMinutes) {
+                    gameTimeDisplay.title = `전체 경과: ${totalMinutes}분`;
+                }
+            }
+        }
+
+        function getTodayDateString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getUniqueBookCount() {
+            if (!pet.reviews || pet.reviews.length === 0) return 0;
+            return new Set(pet.reviews.map(item => item.title.trim())).size;
+        }
+
+        function getBookCountMessage() {
+            const count = getUniqueBookCount();
+            if (count === 0) {
+                return "아직 읽은 책이 0권이야! 첫 책을 읽어 보자! 📖";
+            }
+            return `지금까지 읽은 책이 ${count}권이야! 멋지다! 📚`;
+        }
+
+        function openCalendarModal() {
+            renderCalendarDailyList();
+            document.getElementById('calendar-modal').classList.remove('hidden');
+        }
+
+        function closeCalendarModal() {
+            document.getElementById('calendar-modal').classList.add('hidden');
+        }
+
+        function toggleCalendarDate(dateStr) {
+            const currentState = openCalendarDates[dateStr] !== undefined ? openCalendarDates[dateStr] : true;
+            openCalendarDates[dateStr] = !currentState;
+            renderCalendarDailyList();
+        }
+
+        function renderCalendarDailyList() {
+            const listEl = document.getElementById('calendar-daily-list');
+            if (!pet.reviews || pet.reviews.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-400 italic text-center py-4">아직 달력에 기록된 책이 없어!</p>';
+                return;
+            }
+
+            const byDate = {};
+            pet.reviews.forEach(item => {
+                const dateKey = item.dateKey || item.date || getTodayDateString();
+                if (!byDate[dateKey]) {
+                    byDate[dateKey] = [];
+                }
+                byDate[dateKey].push(item);
+            });
+
+            const sortedDates = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+            let html = '';
+
+            sortedDates.forEach(dateStr => {
+                const books = byDate[dateStr];
+                const isOpen = openCalendarDates[dateStr] !== undefined ? openCalendarDates[dateStr] : true;
+
+                html += `<div class="bg-white rounded-xl border-2 border-gray-800 overflow-hidden">
+                    <button type="button" onclick="toggleCalendarDate('${dateStr}')" class="w-full flex justify-between items-center p-2 bg-amber-100 hover:bg-amber-200 transition-colors text-left cursor-pointer">
+                        <span class="font-bold text-amber-950 text-[11px]">🗓️ ${dateStr}</span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-purple-700">${books.length}권 읽음</span>
+                            <span class="text-[10px] font-bold text-gray-800">${isOpen ? '▲' : '▼'}</span>
+                        </span>
+                    </button>`;
+
+                if (isOpen) {
+                    html += `<ul class="p-2 space-y-1.5 border-t-2 border-gray-800 bg-white">`;
+                    books.forEach(b => {
+                        html += `<li class="text-[11px] text-gray-800 bg-amber-50/80 rounded-lg px-2 py-1.5 border border-amber-200">
+                            <div class="font-bold">📖 ${b.title}</div>
+                            <div class="text-[10px] text-gray-600 mt-0.5">- ${b.review}</div>
+                        </li>`;
+                    });
+                    html += `</ul>`;
+                }
+
+                html += `</div>`;
+            });
+
+            listEl.innerHTML = html;
+        }
+
+        function triggerLevel4Ending() {
+            setSpeechBubbleHtml("와아! 덕분에 멋진 독서 습관이 생겼어! 📚👑");
+            triggerEffect("👑");
+            showMsg(LEVEL4_ENDING_MSG);
+        }
+
+        function loadGameData() {
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                try {
+                    const parsed = JSON.parse(savedData);
+                    pet = { ...pet, ...parsed };
+                    pet.name = PET_DISPLAY_NAME;
+                    if (pet.growthSeconds === undefined) pet.growthSeconds = pet.ageSeconds;
+                    if (!pet.currentRoom) pet.currentRoom = 'library';
+                    if (pet.isSleeping) pet.currentRoom = 'bedroom';
+
+                    const now = Date.now();
+                    const elapsedSeconds = Math.floor((now - pet.lastSavedTime) / 1000);
+
+                    if (elapsedSeconds > 5) {
+                        applyOfflineDecay(elapsedSeconds);
+                    }
+                } catch (e) {
+                    console.error("데이터 로드 실패:", e);
+                }
+            }
+        }
+
+        function applyOfflineDecay(seconds) {
+            const ticks = Math.floor(seconds / 3);
+            if (ticks <= 0) return;
+
+            const wasPausedBeforeOffline = isGrowthPaused();
+
+            if (pet.isSleeping) {
+                pet.energy = Math.min(100, pet.energy + (ticks * 5));
+                pet.hunger = Math.max(0, pet.hunger - (ticks * 0.5));
+            } else {
+                pet.hunger = Math.max(0, pet.hunger - (ticks * 2));
+                pet.happiness = Math.max(0, pet.happiness - (ticks * 1));
+                pet.energy = Math.max(0, pet.energy - (ticks * 1.5));
+                pet.cleanliness = Math.max(0, pet.cleanliness - (ticks * 0.5));
+                
+                const additionalPoops = Math.min(3 - pet.poopCount, Math.floor(ticks * 0.05));
+                if (additionalPoops > 0) {
+                    pet.poopCount += additionalPoops;
+                    pet.cleanliness = Math.max(0, pet.cleanliness - (additionalPoops * 10));
+                }
+            }
+
+            pet.ageSeconds += seconds;
+            
+            if (!wasPausedBeforeOffline && !isGrowthPaused()) {
+                pet.growthSeconds += seconds;
+                let calculatedLevel = 1 + Math.floor(pet.growthSeconds / 600);
+                if (calculatedLevel > 4) calculatedLevel = 4;
+                if (calculatedLevel > pet.level) {
+                    const oldLevel = pet.level;
+                    pet.level = calculatedLevel;
+                    if (pet.level === 4 && oldLevel < 4) {
+                        setTimeout(triggerLevel4Ending, 100);
+                    }
+                }
+            }
+
+            showMsg(`오프라인 동안 시간이 흘렀어! 햄북이가 잘 기다리고 있었어!`);
+        }
+
+        function saveGameData() {
+            pet.lastSavedTime = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(pet));
+        }
+
+        const hungerBar = document.getElementById('hunger-bar');
+        const happinessBar = document.getElementById('happiness-bar');
+        const energyBar = document.getElementById('energy-bar');
+        const cleanBar = document.getElementById('clean-bar');
+        
+        const hungerVal = document.getElementById('hunger-val');
+        const happinessVal = document.getElementById('happiness-val');
+        const energyVal = document.getElementById('energy-val');
+        const cleanVal = document.getElementById('clean-val');
+
+        const coinDisplay = document.getElementById('coin-display');
+        const gameTimeDisplay = document.getElementById('game-time');
+        const speechBubble = document.getElementById('speech-bubble');
+        const characterWrapper = document.getElementById('character-wrapper');
+        const roomContainer = document.getElementById('room-container');
+        const roomEffect = document.getElementById('room-effect');
+        const poopZone = document.getElementById('poop-zone');
+
+        const petMouth = document.getElementById('pet-mouth');
+        const petStageDisplay = document.getElementById('pet-stage');
+        const stackedBooksZone = document.getElementById('stacked-books-zone');
+
+        function showMsg(text) {
+            document.getElementById('msg-text').innerText = text;
+            document.getElementById('msg-box').classList.remove('hidden');
+        }
+        function closeMsgBox() {
+            document.getElementById('msg-box').classList.add('hidden');
+        }
+
+        function changeRoom(roomName) {
+            if (pet.isSleeping && roomName !== 'bedroom') {
+                showMsg("햄북이가 침실에서 자고 있어! 먼저 깨운 뒤에 옮겨 줘 💤");
+                return;
+            }
+            if (pet.currentRoom === roomName) return;
+
+            pet.currentRoom = roomName;
+            setSpeechBubbleHtml(roomConfig[roomName].greetingHtml);
+            updateUI(true);
+            saveGameData();
+        }
+
+        function updateStatsVisibility() {
+            const room = pet.currentRoom;
+
+            document.getElementById('stat-box-hunger').classList.toggle('hidden', room !== 'kitchen');
+            document.getElementById('stat-box-happiness').classList.toggle('hidden', room !== 'library');
+            document.getElementById('stat-box-energy').classList.toggle('hidden', room !== 'bedroom');
+            document.getElementById('stat-box-clean').classList.toggle('hidden', room !== 'bedroom');
+
+            document.getElementById('mini-hunger').classList.toggle('hidden', room === 'kitchen');
+            document.getElementById('mini-happiness').classList.toggle('hidden', room === 'library');
+            document.getElementById('mini-energy').classList.toggle('hidden', room === 'bedroom');
+            document.getElementById('mini-clean').classList.toggle('hidden', room === 'bedroom');
+        }
+
+        function updateBedroomDecorations() {
+            const room = pet.currentRoom;
+            const decorSvg = document.getElementById('bedroom-decor-svg');
+            const uniqueCount = getUniqueBookCount();
+
+            if (room !== 'bedroom') {
+                decorSvg.classList.add('hidden');
+                return;
+            }
+
+            decorSvg.classList.remove('hidden');
+            document.getElementById('decor-model-1').style.display = uniqueCount >= 3 ? 'block' : 'none';
+            document.getElementById('decor-model-2').style.display = uniqueCount >= 6 ? 'block' : 'none';
+            document.getElementById('decor-model-3').style.display = uniqueCount >= 9 ? 'block' : 'none';
+            document.getElementById('decor-model-4').style.display = uniqueCount >= 12 ? 'block' : 'none';
+            document.getElementById('decor-model-5').style.display = uniqueCount >= 15 ? 'block' : 'none';
+        }
+
+        function updateRoomUI() {
+            const room = pet.currentRoom;
+            const config = roomConfig[room];
+
+            ['kitchen', 'library', 'bedroom'].forEach(r => {
+                const tab = document.getElementById(`tab-${r}`);
+                if (r === room) {
+                    tab.classList.add('ring-2', 'ring-gray-900', 'font-extrabold', 'scale-[1.02]');
+                } else {
+                    tab.classList.remove('ring-2', 'ring-gray-900', 'font-extrabold', 'scale-[1.02]');
+                }
+            });
+
+            document.getElementById('room-deco-left').innerText = config.decoLeft;
+            document.getElementById('room-deco-right').innerHTML = config.decoRightHtml;
+
+            document.getElementById('actions-kitchen').classList.toggle('hidden', room !== 'kitchen');
+            document.getElementById('actions-library').classList.toggle('hidden', room !== 'library');
+            document.getElementById('actions-bedroom').classList.toggle('hidden', room !== 'bedroom');
+
+            const calendarBtn = document.getElementById('library-calendar-btn');
+            calendarBtn.classList.toggle('hidden', room !== 'library');
+            const totalReviews = pet.reviews ? pet.reviews.length : 0;
+            document.getElementById('calendar-badge-count').textContent = totalReviews > 99 ? '99+' : String(totalReviews);
+
+            stackedBooksZone.classList.toggle('hidden', room !== 'library');
+            document.getElementById('library-review-section').classList.toggle('hidden', room !== 'library');
+
+            document.getElementById('sleep-btn-text').innerText = pet.isSleeping ? "깨우기" : "재우기";
+
+            updateStatsVisibility();
+            updateBedroomDecorations();
+        }
+
+        const dialogues = {
+            kitchen: [
+                `배고프면 해바라기 씨 줘요! ${getSeedSvgHtml("w-3.5 h-3.5")}`,
+                "주방에는 맛있는 씨앗이 가득해~",
+                "도서관 매점보다 여기가 좋아!"
+            ],
+            library: ["안녕! 같이 책 읽으러 가자! 📚", "옆에 독서 감상문 달력을 눌러 봐! 📅", "어떤 책을 읽어 볼까?", "독서 감상문을 쓰면 코인을 준대! 🪙"],
+            bedroom: ["방이 지저분하면 청소해 줘 ✨", "졸릴 땐 침실에서 푹 자야 해 💤", "책을 많이 읽으면 침실 선물이 생겨! 🏆"],
+            hungry: [
+                `꼬르륵... 배고파요! ${getSeedSvgHtml("w-3.5 h-3.5")}`,
+                `해바라기 씨 먹고 싶어요~ ${getSeedSvgHtml("w-3.5 h-3.5")}`
+            ],
+            sleepy: ["하아암... 포근히 자고 싶어요! 💤", "꾸벅꾸벅... 잠이 쏟아져요... 💤"],
+            unhappy: ["같이 재미있는 책 읽고 싶어요! 📖", "심심해요! 도서관에서 책 읽어 줘요! 📚"],
+            sick: ["콜록콜록... 감기에 걸렸어 🤒", "몸이 으슬으슬... 아파 🤒"],
+            clean: ["방이 살짝 지저분해요, 청소해 줘요! 🧹", "먼지가 날려요! 깨끗이 치워 줘요! ✨"]
+        };
+
+        function gameTick() {
+            if (pet.isSleeping) {
+                pet.energy = Math.min(100, pet.energy + 5);
+                pet.hunger = Math.max(0, pet.hunger - 1);
+            } else {
+                pet.hunger = Math.max(0, pet.hunger - 2);
+                pet.happiness = Math.max(0, pet.happiness - 1);
+                pet.energy = Math.max(0, pet.energy - 1.5);
+                
+                if (Math.random() < 0.25 && pet.cleanliness > 20) {
+                    pet.cleanliness = Math.max(0, pet.cleanliness - 10);
+                    if (pet.cleanliness < 70 && pet.poopCount < 3) {
+                        pet.poopCount++;
+                        renderPoops();
+                    }
+                }
+            }
+
+            pet.ageSeconds += 3;
+
+            if (!isGrowthPaused()) {
+                pet.growthSeconds += 3;
+                let timeBasedLevel = 1 + Math.floor(pet.growthSeconds / 600);
+                if (timeBasedLevel > 4) timeBasedLevel = 4;
+                if (timeBasedLevel > pet.level) {
+                    const oldLevel = pet.level;
+                    pet.level = timeBasedLevel;
+                    if (pet.level === 4 && oldLevel < 4) {
+                        triggerLevel4Ending();
+                        triggerEffect("🌟");
+                    } else {
+                        showMsg(`🎉 와! 햄북이가 ${stages[pet.level-1].title}(으)로 자랐어!`);
+                        triggerEffect("🌟");
+                    }
+                }
+            }
+
+            if ((pet.hunger === 0 && pet.happiness === 0) || pet.cleanliness === 0) {
+                pet.isSick = true;
+            } else {
+                pet.isSick = false;
+            }
+
+            updateUI(false);
+            saveGameData();
+        }
+
+        function updateUI(preserveBubble = false) {
+            const hRound = Math.round(pet.hunger);
+            const hapRound = Math.round(pet.happiness);
+            const eRound = Math.round(pet.energy);
+            const cRound = Math.round(pet.cleanliness);
+
+            hungerBar.style.width = pet.hunger + '%';
+            happinessBar.style.width = pet.happiness + '%';
+            energyBar.style.width = pet.energy + '%';
+            cleanBar.style.width = pet.cleanliness + '%';
+
+            hungerVal.innerText = hRound + '%';
+            happinessVal.innerText = hapRound + '%';
+            energyVal.innerText = eRound + '%';
+            cleanVal.innerText = cRound + '%';
+
+            document.getElementById('mini-hunger').innerHTML = `${getSeedSvgHtml("w-3.5 h-3.5")} <span>${hRound}%</span>`;
+            document.getElementById('mini-happiness').innerText = `⭐ ${hapRound}%`;
+            document.getElementById('mini-energy').innerText = `⚡ ${eRound}%`;
+            document.getElementById('mini-clean').innerText = `✨ ${cRound}%`;
+
+            coinDisplay.innerText = `🪙 ${pet.coins}G`;
+            updateSurvivalTimeDisplay();
+            
+            const currentStageObj = stages[Math.min(pet.level - 1, stages.length - 1)];
+            petStageDisplay.innerText = isGrowthPaused()
+                ? `${currentStageObj.title} (성장 멈춤)`
+                : currentStageObj.title;
+
+            updateRoomUI();
+            updateEvolutionVisuals();
+            updateExpression(preserveBubble);
+            renderPoops();
+            renderStackedBooks();
+        }
+
+        function renderStackedBooks() {
+            if (!pet.reviews || pet.reviews.length === 0) {
+                stackedBooksZone.innerHTML = '';
+                return;
+            }
+
+            const uniqueTitles = [...new Set(pet.reviews.map(item => item.title))];
+            const visibleTitles = uniqueTitles.slice(0, 6).reverse();
+            
+            let html = '';
+            const colors = ['bg-red-400', 'bg-blue-400', 'bg-green-400', 'bg-purple-400', 'bg-amber-400', 'bg-pink-400'];
+
+            visibleTitles.forEach((title, index) => {
+                const colorClass = colors[index % colors.length];
+                html += `<div class="w-7 h-2 ${colorClass} rounded-sm border border-gray-900 shadow-sm flex items-center justify-center text-[7px] font-bold text-white truncate px-0.5" title="${title}">
+                    📖
+                </div>`;
+            });
+
+            stackedBooksZone.innerHTML = html;
+        }
+
+        function updateEvolutionVisuals() {
+            const accGlasses = document.getElementById('acc-glasses');
+            const accHatBook = document.getElementById('acc-hat-book');
+            const accCrown = document.getElementById('acc-crown');
+
+            accGlasses.style.display = 'none';
+            accHatBook.style.display = 'none';
+            accCrown.style.display = 'none';
+
+            if (pet.level === 2) {
+                accGlasses.style.display = 'block';
+            } else if (pet.level === 3) {
+                accGlasses.style.display = 'block';
+                accHatBook.style.display = 'block';
+            } else if (pet.level >= 4) {
+                accGlasses.style.display = 'block';
+                accHatBook.style.display = 'block';
+                accCrown.style.display = 'block';
+            }
+        }
+
+        function updateExpression(preserveBubble = false) {
+            const currentBg = roomConfig[pet.currentRoom].bgClass;
+            const priorityHtml = getPrioritySpeechHtml();
+
+            if (pet.isSleeping) {
+                roomContainer.className = "w-full h-56 bg-slate-900 rounded-2xl border-4 border-gray-800 relative flex flex-col items-center justify-center mb-3 overflow-hidden transition-colors duration-500";
+                roomEffect.innerHTML = '<span class="text-blue-200 animate-pulse text-xl font-bold">Z z z ...</span>';
+                petMouth.setAttribute("d", "M55,75 Q60,70 65,75");
+                characterWrapper.className = "relative flex flex-col items-center z-20 mt-5";
+                if (priorityHtml) {
+                    speechBubble.innerHTML = priorityHtml;
+                } else if (!preserveBubble) {
+                    speechBubble.innerText = "쿨쿨... 잘 자고 있어 💤";
+                }
+                return;
+            } else {
+                roomContainer.className = `w-full h-56 ${currentBg} rounded-2xl border-4 border-gray-800 relative flex flex-col items-center justify-center mb-3 overflow-hidden transition-colors duration-500`;
+                roomEffect.innerHTML = '';
+                characterWrapper.className = "relative flex flex-col items-center animate-float cursor-pointer z-20 mt-5";
+            }
+
+            if (priorityHtml) {
+                petMouth.setAttribute("d", "M55,74 Q60,71 65,74");
+                speechBubble.innerHTML = priorityHtml;
+                if (isGrowthPaused() || pet.isSick) {
+                    characterWrapper.classList.add('animate-shake');
+                } else {
+                    characterWrapper.classList.remove('animate-shake');
+                }
+                return;
+            }
+
+            if (pet.isSick) {
+                petMouth.setAttribute("d", "M55,75 Q60,70 65,75");
+                if (!preserveBubble) {
+                    speechBubble.innerHTML = dialogues.sick[Math.floor(Math.random() * dialogues.sick.length)];
+                }
+                characterWrapper.classList.add('animate-shake');
+            } else if (pet.hunger < 30) {
+                petMouth.setAttribute("d", "M55,74 Q60,70 65,74");
+                if (!preserveBubble) {
+                    speechBubble.innerHTML = dialogues.hungry[Math.floor(Math.random() * dialogues.hungry.length)];
+                }
+                characterWrapper.classList.remove('animate-shake');
+            } else if (pet.cleanliness < 40) {
+                if (!preserveBubble) {
+                    speechBubble.innerHTML = dialogues.clean[Math.floor(Math.random() * dialogues.clean.length)];
+                }
+                characterWrapper.classList.remove('animate-shake');
+            } else if (pet.energy < 25) {
+                if (!preserveBubble) {
+                    speechBubble.innerHTML = dialogues.sleepy[Math.floor(Math.random() * dialogues.sleepy.length)];
+                }
+                characterWrapper.classList.remove('animate-shake');
+            } else if (pet.happiness < 30) {
+                petMouth.setAttribute("d", "M55,74 Q60,72 65,74");
+                if (!preserveBubble) {
+                    speechBubble.innerHTML = dialogues.unhappy[Math.floor(Math.random() * dialogues.unhappy.length)];
+                }
+                characterWrapper.classList.remove('animate-shake');
+            } else {
+                petMouth.setAttribute("d", "M55,73 Q60,78 65,73");
+                if (!preserveBubble) {
+                    if (periodicHintStep % 3 === 1) {
+                        speechBubble.innerText = "독서 감상문을 쓰면 코인을 준대! 🪙";
+                    } else if (periodicHintStep % 3 === 2) {
+                        speechBubble.innerText = getBookCountMessage();
+                    } else if (Math.random() < 0.35) {
+                        const roomDialogues = dialogues[pet.currentRoom];
+                        speechBubble.innerHTML = roomDialogues[Math.floor(Math.random() * roomDialogues.length)];
+                    }
+                    periodicHintStep++;
+                }
+                characterWrapper.classList.remove('animate-shake');
+            }
+        }
+
+        function renderPoops() {
+            let html = '';
+            for (let i = 0; i < pet.poopCount; i++) {
+                html += '<span class="text-lg animate-bounce-short">🧹</span>';
+            }
+            poopZone.innerHTML = html;
+        }
+
+        function submitReview() {
+            const titleInput = document.getElementById('book-title-input');
+            const reviewInput = document.getElementById('book-review-input');
+            
+            const title = titleInput.value.trim();
+            const review = reviewInput.value.trim();
+
+            if (!title || !review) {
+                showMsg("책 제목이랑 한 줄 감상문을 다 적어 줘!");
+                return;
+            }
+
+            const prevUniqueCount = getUniqueBookCount();
+
+            let reachedLevel4 = false;
+            if (review.includes("가나다라마부사")) {
+                if (isGrowthPaused()) {
+                    showMsg("게이지 2개 이상이 20% 이하라 지금은 성장할 수 없어요! 먼저 게이지를 채워 줘요!");
+                } else if (pet.level < 4) {
+                    const oldLevel = pet.level;
+                    pet.level++;
+                    if (pet.level === 4 && oldLevel < 4) {
+                        reachedLevel4 = true;
+                    } else {
+                        showMsg(`✨ 비밀 주문 발견! 햄북이가 ${stages[pet.level-1].title}(으)로 자랐어!`);
+                    }
+                } else {
+                    showMsg("이미 제일 높은 단계(LV.4)야!");
+                }
+            }
+
+            const dateKey = getTodayDateString();
+            pet.reviews.unshift({
+                title: title,
+                review: review,
+                date: new Date().toLocaleDateString(),
+                dateKey: dateKey
+            });
+
+            if (pet.reviews.length > 50) {
+                pet.reviews.pop();
+            }
+
+            openCalendarDates[dateKey] = true;
+
+            const newUniqueCount = getUniqueBookCount();
+            const rewardNames = {
+                3: "독서 상장 모형",
+                6: "황금 트로피 모형",
+                9: "독서왕 메달 모형",
+                12: "지구본 모형",
+                15: "독서왕 왕관 모형"
+            };
+
+            pet.coins += 10;
+            pet.happiness = Math.min(100, pet.happiness + 15);
+
+            titleInput.value = '';
+            reviewInput.value = '';
+
+            setSpeechBubbleHtml(`"${title}" 달력에 기록 완료! ${getBookCountMessage()}`);
+            triggerEffect("📅");
+            updateUI(true);
+            saveGameData();
+
+            if (reachedLevel4) {
+                triggerLevel4Ending();
+            } else if (newUniqueCount > prevUniqueCount && rewardNames[newUniqueCount]) {
+                showMsg(`🎁 우와! 서로 다른 책 ${newUniqueCount}권을 다 읽었어!\n침실에 [${rewardNames[newUniqueCount]}]이 생겼어! 🛏️✨`);
+            }
+        }
+
+        function feedPet() {
+            if (pet.isSleeping) {
+                showMsg("자는 햄북이를 깨우지 마! 💤");
+                return;
+            }
+            if (pet.coins < 15) {
+                showMsg("코인이 모자라! 도서관에서 감상문을 쓰고 코인을 모아 봐!");
+                return;
+            }
+
+            pet.coins -= 15;
+            pet.hunger = Math.min(100, pet.hunger + 30);
+            pet.happiness = Math.min(100, pet.happiness + 5);
+            
+            setSpeechBubbleHtml(`오독오독! 해바라기 씨 진짜 맛있다~ ${getSeedSvgHtml("w-3.5 h-3.5")}😋`);
+            triggerEffectHtml(getSeedSvgHtml("w-10 h-10"));
+            updateUI(true);
+            saveGameData();
+        }
+
+        function playWithPet() {
+            if (pet.isSleeping) {
+                showMsg("자는 동안에는 책을 읽을 수 없어! 💤");
+                return;
+            }
+            if (pet.energy < 15) {
+                showMsg("에너지가 부족해! 침실로 가서 잠을 자자!");
+                return;
+            }
+
+            pet.happiness = Math.min(100, pet.happiness + 25);
+            pet.energy = Math.max(0, pet.energy - 15);
+            pet.hunger = Math.max(0, pet.hunger - 10);
+
+            setSpeechBubbleHtml(`재미있게 책 읽었어! (${getUniqueBookCount()}권) 📚`);
+            triggerEffect("📖");
+            updateUI(true);
+            saveGameData();
+        }
+
+        function sleepPet() {
+            pet.isSleeping = !pet.isSleeping;
+            if (pet.isSleeping) {
+                setSpeechBubbleHtml("쿨쿨... 잠자는 중이야 💤");
+            } else {
+                setSpeechBubbleHtml("잘 잤다! 기분 최고야! ✨");
+            }
+            updateUI(true);
+            saveGameData();
+        }
+
+        function cleanPet() {
+            if (pet.isSleeping) {
+                showMsg("자는 동안에는 청소할 수 없어! 💤");
+                return;
+            }
+            pet.cleanliness = 100;
+            pet.poopCount = 0;
+            poopZone.innerHTML = '';
+            pet.happiness = Math.min(100, pet.happiness + 10);
+
+            setSpeechBubbleHtml("반짝반짝 깨끗해졌어! ✨");
+            triggerEffect("🫧");
+            updateUI(true);
+            saveGameData();
+        }
+
+        function pokePet() {
+            if (pet.isSleeping) return;
+            pet.happiness = Math.min(100, pet.happiness + 3);
+            setSpeechBubbleHtml(Math.random() < 0.5
+                ? "간질간질~ 고마워! 😆"
+                : getBookCountMessage());
+            updateUI(true);
+            saveGameData();
+        }
+
+        function triggerEffect(emoji) {
+            roomEffect.innerHTML = `<span class="text-4xl animate-bounce">${emoji}</span>`;
+            setTimeout(() => {
+                roomEffect.innerHTML = '';
+            }, 1000);
+        }
+
+        function triggerEffectHtml(innerHtml) {
+            roomEffect.innerHTML = `<span class="inline-flex items-center justify-center animate-bounce">${innerHtml}</span>`;
+            setTimeout(() => {
+                roomEffect.innerHTML = '';
+            }, 1000);
+        }
+
+        window.onload = function() {
+            loadGameData();
+            updateUI(false);
+            setInterval(gameTick, 3000);
+        };
+    </script>
+</body>
+</html>
