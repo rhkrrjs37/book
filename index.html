@@ -55,6 +55,10 @@
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
         .animate-float {
             animation: float 2.5s ease-in-out infinite;
         }
@@ -67,9 +71,37 @@
         .animate-spin-slow {
             animation: spin-slow 1.2s linear infinite;
         }
+        .animate-twinkle {
+            animation: twinkle 2.2s ease-in-out infinite;
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-3">
+
+    <!-- 실행 직전 이름, 나이 입력 모달 -->
+    <div id="user-setup-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-amber-50 rounded-3xl p-5 pixel-box max-w-xs w-full text-center space-y-3">
+            <div class="text-3xl">🐹📚</div>
+            <h2 class="text-base font-bold text-gray-800">반가워! 시작하기 전에 알려 줘!</h2>
+            <p class="text-[11px] text-gray-600 leading-relaxed">이름과 나이를 적어 주면 나이에 딱 맞는 주간 추천 도서를 매주 2권씩 골라 줄게!</p>
+            <div class="space-y-2 text-left">
+                <div>
+                    <label for="setup-user-name" class="block text-[11px] font-bold text-gray-800 mb-1">이름</label>
+                    <input type="text" id="setup-user-name" placeholder="예: 김민준" class="w-full px-3 py-2 text-xs border-2 border-gray-800 rounded-xl bg-white text-gray-800 font-bold focus:outline-none">
+                </div>
+                <div>
+                    <label for="setup-user-age" class="block text-[11px] font-bold text-gray-800 mb-1">나이 (세)</label>
+                    <input type="number" id="setup-user-age" min="1" max="19" placeholder="예: 8" oninput="updateSetupAgeCategoryPreview()" onkeypress="if(event.key==='Enter') confirmUserSetup()" class="w-full px-3 py-2 text-xs border-2 border-gray-800 rounded-xl bg-white text-gray-800 font-bold focus:outline-none">
+                </div>
+                <div id="setup-age-category-badge" class="bg-amber-200/80 border border-gray-800 rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-950 text-center">
+                    나이를 입력하면 맞춤 연령 단계가 표시돼요!
+                </div>
+            </div>
+            <button type="button" onclick="confirmUserSetup()" class="w-full pixel-btn bg-amber-300 hover:bg-amber-400 text-gray-800 font-bold py-2.5 rounded-xl border-2 border-gray-800 text-xs">
+                햄북이와 독서 시작하기! ✨
+            </button>
+        </div>
+    </div>
 
     <!-- 메인 컨테이너 (모바일 화면 폭에 철저히 맞춤) -->
     <div class="w-full max-w-sm bg-amber-50 rounded-3xl p-4 pixel-box flex flex-col items-center relative overflow-hidden">
@@ -81,7 +113,6 @@
                 <p id="pet-stage" class="text-xs text-purple-600 font-bold">LV.1 아기 햄스터</p>
             </div>
             <div class="text-right">
-                <span id="game-time" class="text-[11px] text-gray-500">생존: 0분</span>
                 <div id="coin-display" class="text-xs font-bold text-amber-600">🪙 100G</div>
             </div>
         </div>
@@ -101,10 +132,10 @@
                         </svg>
                         <span>포만감</span>
                     </span>
-                    <span id="hunger-val">80%</span>
+                    <span id="hunger-val">100%</span>
                 </div>
                 <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
-                    <div id="hunger-bar" class="bg-red-400 h-full transition-all duration-300" style="width: 80%"></div>
+                    <div id="hunger-bar" class="bg-red-400 h-full transition-all duration-300" style="width: 100%"></div>
                 </div>
             </div>
 
@@ -112,10 +143,10 @@
             <div id="stat-box-happiness">
                 <div class="flex justify-between text-[11px] font-bold text-gray-700 mb-0.5">
                     <span>⭐ 행복도</span>
-                    <span id="happiness-val">80%</span>
+                    <span id="happiness-val">100%</span>
                 </div>
                 <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
-                    <div id="happiness-bar" class="bg-yellow-400 h-full transition-all duration-300" style="width: 80%"></div>
+                    <div id="happiness-bar" class="bg-yellow-400 h-full transition-all duration-300" style="width: 100%"></div>
                 </div>
             </div>
 
@@ -123,10 +154,10 @@
             <div id="stat-box-energy">
                 <div class="flex justify-between text-[11px] font-bold text-gray-700 mb-0.5">
                     <span>⚡ 에너지</span>
-                    <span id="energy-val">80%</span>
+                    <span id="energy-val">100%</span>
                 </div>
                 <div class="w-full bg-gray-200 h-2.5 rounded-full border-2 border-gray-800 overflow-hidden">
-                    <div id="energy-bar" class="bg-blue-400 h-full transition-all duration-300" style="width: 80%"></div>
+                    <div id="energy-bar" class="bg-blue-400 h-full transition-all duration-300" style="width: 100%"></div>
                 </div>
             </div>
 
@@ -153,8 +184,8 @@
                     </svg>
                     <span>80%</span>
                 </span>
-                <span id="mini-happiness">⭐ 80%</span>
-                <span id="mini-energy">⚡ 80%</span>
+                <span id="mini-happiness">⭐ 100%</span>
+                <span id="mini-energy">⚡ 100%</span>
                 <span id="mini-clean">✨ 100%</span>
             </div>
         </div>
@@ -179,9 +210,27 @@
             <div id="room-deco-right" class="absolute top-2 right-3 text-[10px] font-bold text-amber-800 opacity-60 flex items-center gap-1">📙 📚 📕</div>
             <div id="room-effect" class="absolute inset-0 pointer-events-none flex items-center justify-center text-3xl z-20"></div>
 
+            <!-- 도서관 전용: 좌측 하단 전구 표시 추천 도서 아이콘 -->
+            <button id="library-curation-btn" onclick="openCurationModal()" title="추천 도서 보기" class="hidden absolute left-2 bottom-2.5 z-30 cursor-pointer hover:scale-105 active:scale-95 transition-transform flex flex-col items-center">
+                <div class="relative">
+                    <svg viewBox="0 0 64 68" class="w-9 h-10 drop-shadow-md">
+                        <rect x="6" y="10" width="52" height="52" rx="12" fill="#fef9c3" stroke="#1f2937" stroke-width="3"/>
+                        <path d="M32,16 C23,16 17,22.5 17,30.5 C17,35.8 19.8,39.8 23.5,43 C24.8,44.2 25.5,45.8 25.5,47.5 L38.5,47.5 C38.5,45.8 39.2,44.2 40.5,43 C44.2,39.8 47,35.8 47,30.5 C47,22.5 41,16 32,16 Z" fill="#facc15" stroke="#1f2937" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M27,31 Q32,26 37,31" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+                        <rect x="26" y="48" width="12" height="4" rx="1.5" fill="#9ca3af" stroke="#1f2937" stroke-width="2"/>
+                        <rect x="28" y="52.5" width="8" height="3.5" rx="1.5" fill="#6b7280" stroke="#1f2937" stroke-width="1.8"/>
+                        <line x1="32" y1="8" x2="32" y2="12" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="12" y1="28" x2="8" y2="28" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="56" y1="28" x2="52" y2="28" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    <span id="curation-unread-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-rose-500 border-2 border-gray-800 rounded-full animate-bounce"></span>
+                </div>
+                <span class="mt-0.5 bg-white/95 border border-gray-800 rounded px-1 py-0 text-[7px] font-bold text-gray-800 shadow-sm whitespace-nowrap">추천 도서</span>
+            </button>
+
             <!-- 도서관 전용: 햄북이 옆 독서 감상문 달력 그림 -->
-            <button id="library-calendar-btn" onclick="openCalendarModal()" title="독서 감상문 달력 보기" class="hidden absolute right-2.5 bottom-3.5 z-30 cursor-pointer hover:scale-105 active:scale-95 transition-transform flex flex-col items-center">
-                <svg viewBox="0 0 64 68" class="w-12 h-13 drop-shadow-md">
+            <button id="library-calendar-btn" onclick="openCalendarModal()" title="독서 감상문 달력 보기" class="hidden absolute right-2 bottom-2.5 z-30 cursor-pointer hover:scale-105 active:scale-95 transition-transform flex flex-col items-center">
+                <svg viewBox="0 0 64 68" class="w-9 h-10 drop-shadow-md">
                     <rect x="6" y="10" width="52" height="52" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="3"/>
                     <path d="M6,16 Q6,10 12,10 L52,10 Q58,10 58,16 L58,23 L6,23 Z" fill="#f43f5e" stroke="#1f2937" stroke-width="2.5"/>
                     <rect x="16" y="4" width="6" height="10" rx="2" fill="#fbbf24" stroke="#1f2937" stroke-width="2"/>
@@ -193,11 +242,61 @@
                     <rect x="28" y="42" width="8" height="7" rx="1.5" fill="#ddd6fe" stroke="#1f2937" stroke-width="1.2"/>
                     <text id="calendar-badge-count" x="47" y="48.5" text-anchor="middle" font-size="8" font-weight="bold" fill="#1f2937">0</text>
                 </svg>
-                <span class="mt-0.5 bg-white/95 border border-gray-800 rounded px-1 py-0.2 text-[8px] font-bold text-gray-800 shadow-sm whitespace-nowrap">독서 감상문 달력</span>
+                <span class="mt-0.5 bg-white/95 border border-gray-800 rounded px-1 py-0 text-[7px] font-bold text-gray-800 shadow-sm whitespace-nowrap">독서 감상문 달력</span>
             </button>
 
-            <!-- 침실 전용 독서 보상 인테리어 모형 SVG 레이어 (서로 다른 책 3권마다 추가) -->
+            <!-- 침실 전용 독서 보상 인테리어 모형 + 고퀄리티 동화 시그니처 SVG 레이어 -->
             <svg id="bedroom-decor-svg" viewBox="0 0 360 220" class="hidden absolute inset-0 w-full h-full pointer-events-none z-10">
+                <defs>
+                    <!-- 어린 왕자 달빛 후광 & 그라데이션 -->
+                    <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.75"/>
+                        <stop offset="65%" stop-color="#fde047" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="moon-body" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef9c3"/>
+                        <stop offset="55%" stop-color="#fde047"/>
+                        <stop offset="100%" stop-color="#eab308"/>
+                    </linearGradient>
+                    <!-- 신데렐라 유리 구두 그라데이션 -->
+                    <linearGradient id="glass-slipper" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                        <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.88"/>
+                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.92"/>
+                    </linearGradient>
+                    <!-- 백설공주 사과 입체 그라데이션 -->
+                    <radialGradient id="apple-grad" cx="35%" cy="30%" r="70%">
+                        <stop offset="0%" stop-color="#fca5a5"/>
+                        <stop offset="35%" stop-color="#ef4444"/>
+                        <stop offset="85%" stop-color="#b91c1c"/>
+                        <stop offset="100%" stop-color="#7f1d1d"/>
+                    </radialGradient>
+                    <!-- 앨리스 회중시계 금장 그라데이션 -->
+                    <linearGradient id="gold-watch" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="50%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#ca8a04"/>
+                    </linearGradient>
+                    <!-- 인어공주 조개 그라데이션 -->
+                    <linearGradient id="shell-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#fce7f3"/>
+                        <stop offset="55%" stop-color="#f472b6"/>
+                        <stop offset="100%" stop-color="#db2777"/>
+                    </linearGradient>
+                    <!-- 해와 달 태양 그라데이션 -->
+                    <radialGradient id="sun-grad" cx="40%" cy="40%" r="60%">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="55%" stop-color="#fb923c"/>
+                        <stop offset="100%" stop-color="#ea580c"/>
+                    </radialGradient>
+                    <!-- 공통 드롭 섀도우 -->
+                    <filter id="decor-shadow" x="-15%" y="-15%" width="130%" height="130%">
+                        <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#1f2937" flood-opacity="0.28"/>
+                    </filter>
+                </defs>
+
+                <!-- 기존 독서 권수 보상 모형 -->
                 <g id="decor-model-1" style="display: none;">
                     <rect x="20" y="34" width="54" height="42" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="2.5"/>
                     <rect x="25" y="39" width="44" height="32" fill="#fffbeb" stroke="#d97706" stroke-width="1"/>
@@ -237,10 +336,127 @@
                     <circle cx="180" cy="21" r="2.5" fill="#3b82f6"/>
                     <circle cx="192" cy="24" r="2.2" fill="#10b981"/>
                 </g>
+
+                <!-- 고퀄리티 동화 시그니처 오브제 레이어 -->
+                <g id="fairytale-sig-little-prince" style="display: none;" filter="url(#decor-shadow)">
+                    <circle cx="101" cy="39" r="26" fill="url(#moon-glow)"/>
+                    <path d="M97,22 A17,17 0 1,0 116,42 A12.5,12.5 0 1,1 97,22 Z" fill="url(#moon-body)" stroke="#1f2937" stroke-width="1.8" stroke-linejoin="round"/>
+                    <circle cx="91" cy="39" r="2" fill="#eab308" opacity="0.55"/>
+                    <circle cx="96" cy="46" r="1.4" fill="#eab308" opacity="0.55"/>
+                    <circle cx="91" cy="31" r="1.1" fill="#ffffff" opacity="0.75"/>
+                    <polygon points="122,20 123.3,23.2 126.5,24.5 123.3,25.8 122,29 120.7,25.8 117.5,24.5 120.7,23.2" fill="#fef08a" stroke="#ca8a04" stroke-width="0.6"/>
+                    <circle cx="82" cy="49" r="1.6" fill="#fef9c3"/>
+                    <ellipse cx="117" cy="61" rx="9.5" ry="2.6" fill="#92400e" stroke="#1f2937" stroke-width="1.3"/>
+                    <path d="M109,60 L109,46 A8,8 0 0,1 125,46 L125,60 Z" fill="#e0f2fe" fill-opacity="0.48" stroke="#38bdf8" stroke-width="1.2"/>
+                    <path d="M111,46 A6,6 0 0,1 116,41" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+                    <line x1="117" y1="59" x2="117" y2="49" stroke="#15803d" stroke-width="1.6" stroke-linecap="round"/>
+                    <ellipse cx="114.5" cy="54" rx="2.5" ry="1.2" transform="rotate(-25 114.5 54)" fill="#22c55e"/>
+                    <circle cx="117" cy="47.5" r="3.8" fill="#f43f5e" stroke="#881337" stroke-width="1"/>
+                    <path d="M115.2,47 Q117,45 118.8,47" fill="none" stroke="#fecdd3" stroke-width="1" stroke-linecap="round"/>
+                </g>
+
+                <g id="fairytale-sig-cinderella" style="display: none;" filter="url(#decor-shadow)">
+                    <ellipse cx="101" cy="195" rx="21" ry="3.2" fill="#1e1b4b" opacity="0.22"/>
+                    <path d="M84,177 L90,177 L89,193 L84,193 Z" fill="url(#glass-slipper)" stroke="#1f2937" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M83,171 C86,171 89,173 92,177 C96,182 103,185 114,185 C119,185 122,188 121,192 C119,194 109,194 102,191 C96,188 92,181 89,178 L83,178 Z" fill="url(#glass-slipper)" stroke="#1f2937" stroke-width="1.7" stroke-linejoin="round"/>
+                    <circle cx="112" cy="184" r="2.8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+                    <circle cx="112" cy="184" r="1.1" fill="#ffffff"/>
+                    <path d="M97,183 Q104,186 110,186" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+                    <polygon points="118,173 119.2,176 122.2,177.2 119.2,178.4 118,181.4 116.8,178.4 113.8,177.2 116.8,176" fill="#fef08a" stroke="#0284c7" stroke-width="0.5" class="animate-twinkle"/>
+                    <circle cx="94" cy="171" r="1.4" fill="#ffffff"/>
+                </g>
+
+                <g id="fairytale-sig-snow-white" style="display: none;" filter="url(#decor-shadow)">
+                    <ellipse cx="245" cy="197" rx="13" ry="2.8" fill="#1e1b4b" opacity="0.22"/>
+                    <path d="M245,175 C239,172 231,175 231,184 C231,192 238,197 243,196 C244.3,195.7 245.7,195.7 247,196 C252,197 259,192 259,184 C259,175 251,172 245,175 Z" fill="url(#apple-grad)" stroke="#1f2937" stroke-width="1.8"/>
+                    <path d="M241,176.5 Q245,178.5 249,176.5" fill="none" stroke="#7f1d1d" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M245,176.5 Q245.5,171 247.5,168.5" fill="none" stroke="#78350f" stroke-width="2.3" stroke-linecap="round"/>
+                    <path d="M246.5,171 C250,167 256,168 257,171.5 C254,174 249,174 246.5,171 Z" fill="#22c55e" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round"/>
+                    <line x1="248" y1="171.2" x2="254.5" y2="171.2" stroke="#15803d" stroke-width="0.9"/>
+                    <ellipse cx="237.5" cy="182" rx="2.3" ry="4.5" transform="rotate(-18 237.5 182)" fill="#ffffff" opacity="0.75"/>
+                    <circle cx="236.5" cy="188.5" r="1.2" fill="#ffffff" opacity="0.7"/>
+                </g>
+
+                <g id="fairytale-sig-three-pigs" style="display: none;" filter="url(#decor-shadow)">
+                    <rect x="112" y="96" width="6" height="11" fill="#991b1b" stroke="#1f2937" stroke-width="1.5"/>
+                    <rect x="110.5" y="94.5" width="9" height="2.8" rx="1" fill="#7f1d1d" stroke="#1f2937" stroke-width="1.2"/>
+                    <circle cx="115" cy="90" r="2.2" fill="#ffffff" opacity="0.75"/>
+                    <circle cx="118" cy="85.5" r="2.8" fill="#ffffff" opacity="0.55"/>
+                    <polygon points="84,113 105,96 126,113" fill="#dc2626" stroke="#1f2937" stroke-width="1.8" stroke-linejoin="round"/>
+                    <line x1="91" y1="108" x2="119" y2="108" stroke="#991b1b" stroke-width="1.2"/>
+                    <rect x="89" y="113" width="32" height="22" fill="#fed7aa" stroke="#1f2937" stroke-width="1.8"/>
+                    <line x1="89" y1="119" x2="121" y2="119" stroke="#ea580c" stroke-width="1" opacity="0.65"/>
+                    <line x1="89" y1="126" x2="121" y2="126" stroke="#ea580c" stroke-width="1" opacity="0.65"/>
+                    <line x1="96" y1="113" x2="96" y2="119" stroke="#ea580c" stroke-width="1" opacity="0.65"/>
+                    <line x1="113" y1="119" x2="113" y2="126" stroke="#ea580c" stroke-width="1" opacity="0.65"/>
+                    <rect x="94" y="121" width="9" height="14" rx="1" fill="#92400e" stroke="#1f2937" stroke-width="1.4"/>
+                    <circle cx="101" cy="128.5" r="1" fill="#fde047"/>
+                    <rect x="107" y="120" width="9" height="8" rx="1" fill="#bae6fd" stroke="#1f2937" stroke-width="1.3"/>
+                    <line x1="111.5" y1="120" x2="111.5" y2="128" stroke="#1f2937" stroke-width="1"/>
+                    <line x1="107" y1="124" x2="116" y2="124" stroke="#1f2937" stroke-width="1"/>
+                </g>
+
+                <g id="fairytale-sig-pinocchio" style="display: none;" filter="url(#decor-shadow)">
+                    <path d="M242,93 Q236,88 238,83 Q242,86 244,91" fill="#ef4444" stroke="#1f2937" stroke-width="1.1"/>
+                    <polygon points="240,101 249,86 258,101" fill="#facc15" stroke="#1f2937" stroke-width="1.7" stroke-linejoin="round"/>
+                    <rect x="239" y="99.5" width="20" height="3" rx="1.2" fill="#2563eb" stroke="#1f2937" stroke-width="1.2"/>
+                    <circle cx="249" cy="109" r="7" fill="#fde68a" stroke="#1f2937" stroke-width="1.7"/>
+                    <circle cx="247" cy="107.5" r="1.2" fill="#1f2937"/>
+                    <circle cx="252" cy="107.5" r="1.2" fill="#1f2937"/>
+                    <circle cx="245.5" cy="110.5" r="1.4" fill="#fb7185" opacity="0.75"/>
+                    <path d="M246.5,112.5 Q249,114.2 251.5,112.5" fill="none" stroke="#1f2937" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M254,109.5 L265,108.5 L265,110.8 L254,111.2 Z" fill="#f59e0b" stroke="#1f2937" stroke-width="1.3" stroke-linejoin="round"/>
+                    <rect x="243.5" y="116" width="11" height="12" rx="2" fill="#ef4444" stroke="#1f2937" stroke-width="1.6"/>
+                    <rect x="245" y="120" width="8" height="8" fill="#2563eb" stroke="#1f2937" stroke-width="1.2"/>
+                    <circle cx="246.5" cy="121.5" r="0.9" fill="#fde047"/>
+                    <circle cx="251.5" cy="121.5" r="0.9" fill="#fde047"/>
+                </g>
+
+                <g id="fairytale-sig-alice" style="display: none;" filter="url(#decor-shadow)">
+                    <path d="M137,24 Q148,18 153,28 Q156,35 151,41" fill="none" stroke="#ca8a04" stroke-width="1.6" stroke-dasharray="2.2 1.8" stroke-linecap="round"/>
+                    <circle cx="137" cy="24.5" r="2.8" fill="none" stroke="#1f2937" stroke-width="1.5"/>
+                    <rect x="135" y="26.5" width="4" height="3" rx="0.8" fill="url(#gold-watch)" stroke="#1f2937" stroke-width="1.2"/>
+                    <circle cx="137" cy="41" r="12" fill="url(#gold-watch)" stroke="#1f2937" stroke-width="1.8"/>
+                    <circle cx="137" cy="41" r="8.8" fill="#fffbeb" stroke="#b45309" stroke-width="1.1"/>
+                    <line x1="137" y1="33.5" x2="137" y2="35.2" stroke="#1f2937" stroke-width="1.3"/>
+                    <line x1="144.5" y1="41" x2="142.8" y2="41" stroke="#1f2937" stroke-width="1.3"/>
+                    <line x1="137" y1="48.5" x2="137" y2="46.8" stroke="#1f2937" stroke-width="1.3"/>
+                    <line x1="129.5" y1="41" x2="131.2" y2="41" stroke="#1f2937" stroke-width="1.3"/>
+                    <line x1="137" y1="41" x2="137" y2="36" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/>
+                    <line x1="137" y1="41" x2="141.5" y2="42.5" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>
+                    <circle cx="137" cy="41" r="1.3" fill="#1f2937"/>
+                </g>
+
+                <g id="fairytale-sig-little-mermaid" style="display: none;" filter="url(#decor-shadow)">
+                    <ellipse cx="139" cy="195" rx="14" ry="2.8" fill="#1e1b4b" opacity="0.22"/>
+                    <path d="M125,183 C124,173 131,167 139,167 C147,167 154,173 153,183 L148,192 L130,192 Z" fill="url(#shell-grad)" stroke="#1f2937" stroke-width="1.8" stroke-linejoin="round"/>
+                    <line x1="139" y1="168" x2="139" y2="191" stroke="#9d174d" stroke-width="1.1" opacity="0.7"/>
+                    <line x1="133" y1="170" x2="135" y2="191" stroke="#9d174d" stroke-width="1.1" opacity="0.7"/>
+                    <line x1="145" y1="170" x2="143" y2="191" stroke="#9d174d" stroke-width="1.1" opacity="0.7"/>
+                    <line x1="128" y1="175" x2="132" y2="191" stroke="#9d174d" stroke-width="1.1" opacity="0.7"/>
+                    <line x1="150" y1="175" x2="146" y2="191" stroke="#9d174d" stroke-width="1.1" opacity="0.7"/>
+                    <rect x="132" y="190.5" width="14" height="3.2" rx="1.5" fill="#fbcfe8" stroke="#1f2937" stroke-width="1.3"/>
+                    <circle cx="139" cy="184.5" r="4.3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+                    <circle cx="137.7" cy="183.2" r="1.3" fill="#bae6fd"/>
+                </g>
+
+                <g id="fairytale-sig-sun-moon" style="display: none;" filter="url(#decor-shadow)">
+                    <line x1="221" y1="16" x2="221" y2="54" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="221" y1="16" x2="221" y2="54" stroke="#facc15" stroke-width="1.8" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+                    <polygon points="237,20 239,25 235,25" fill="#f97316" stroke="#1f2937" stroke-width="0.9"/>
+                    <polygon points="237,54 239,49 235,49" fill="#f97316" stroke="#1f2937" stroke-width="0.9"/>
+                    <polygon points="220,37 225,35 225,39" fill="#f97316" stroke="#1f2937" stroke-width="0.9"/>
+                    <polygon points="254,37 249,35 249,39" fill="#f97316" stroke="#1f2937" stroke-width="0.9"/>
+                    <line x1="226" y1="26" x2="229" y2="29" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="248" y1="26" x2="245" y2="29" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="226" y1="48" x2="229" y2="45" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="248" y1="48" x2="245" y2="45" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="237" cy="37" r="10.5" fill="url(#sun-grad)" stroke="#1f2937" stroke-width="1.8"/>
+                    <circle cx="234" cy="34" r="2.8" fill="#fef9c3" opacity="0.75"/>
+                </g>
             </svg>
 
-            <!-- 청소 아이템 영역 -->
-            <div id="poop-zone" class="absolute bottom-2 left-3 flex space-x-1 z-20"></div>
+
 
             <!-- 캐릭터 본체 -->
             <div id="character-wrapper" class="relative flex flex-col items-center animate-float cursor-pointer z-20 mt-5" onclick="pokePet()">
@@ -379,6 +595,22 @@
 
     </div>
 
+    <!-- 추천 도서 팝업 모달 -->
+    <div id="curation-modal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-amber-50 rounded-2xl p-4 pixel-box max-w-xs w-full text-left">
+            <div class="flex justify-between items-center mb-2 pb-1.5 border-b-2 border-gray-800">
+                <div>
+                    <h3 class="text-xs font-bold text-gray-800">💡 맞춤 추천 도서 (2권)</h3>
+                    <p id="curation-week-subtitle" class="text-[10px] font-bold text-amber-800 mt-0.5"></p>
+                </div>
+                <button onclick="closeCurationModal()" class="pixel-btn bg-rose-200 hover:bg-rose-300 text-gray-800 font-bold px-2 py-0.5 rounded-lg border-2 border-gray-800 text-[10px]">닫기</button>
+            </div>
+            <div id="curation-books-list" class="max-h-80 overflow-y-auto space-y-2.5 text-xs text-gray-800 pr-0.5">
+                <p class="text-gray-400 italic text-center py-4">추천 도서를 불러오는 중이야...</p>
+            </div>
+        </div>
+    </div>
+
     <!-- 독서 감상문 달력 모달 -->
     <div id="calendar-modal" class="fixed inset-0 bg-black/45 hidden flex items-center justify-center p-4 z-50">
         <div class="bg-amber-50 rounded-2xl p-4 pixel-box max-w-xs w-full text-left">
@@ -400,11 +632,27 @@
         </div>
     </div>
 
+    <!-- 초기화 재확인 모달 -->
+    <div id="reset-confirm-modal" class="fixed inset-0 bg-black/55 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-4 pixel-box max-w-xs w-full text-center space-y-3">
+            <div class="text-2xl">⚠️</div>
+            <p class="text-xs font-bold text-gray-800 leading-relaxed">
+                정말 모든 독서 기록, 이름·나이, 성장 상태를 처음부터 초기화할까요?
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="cancelGameReset()" class="pixel-btn bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-1.5 rounded-xl border-2 border-gray-800 text-xs">취소</button>
+                <button type="button" onclick="executeGameReset()" class="pixel-btn bg-rose-400 hover:bg-rose-500 text-white font-bold py-1.5 rounded-xl border-2 border-gray-800 text-xs">초기화하기</button>
+            </div>
+        </div>
+    </div>
+
     <!-- JavaScript 로직 -->
     <script>
         const EMBEDDED_CONFIG = {
             VISION_KEY: "AQ.Ab8RN6LEug3iFQfZh71nlOrXahKKjzRAWj-1wmEVblWF-j-Ing",
-            NL_CERT_KEY: "0a3aabb12155d88cf6c35f7ffbd45b4ff6f08261ee6e64630931d15893a2b800"
+            NL_CERT_KEY: "0a3aabb12155d88cf6c35f7ffbd45b4ff6f08261ee6e64630931d15893a2b800",
+            CURATION_ENDPOINT: "https://api.kcisa.kr/openapi/API_LIB_052/request",
+            CURATION_KEY: "075cf178-8b9e-4808-aa9f-91e57d7700e4"
         };
 
         const RETRY_GUIDE_MSG = "책을 직접 입력하거나 책 뒤에 바코드를 찍어줘!";
@@ -413,9 +661,210 @@
         const STORAGE_KEY = 'LIBRARY_HAMSTER_HAMBUKI_V15';
         const LEVEL4_ENDING_MSG = "와아, 정말 고마워! 🎉\n네가 같이 책을 읽어 주고 재미있는 감상문도 써 준 덕분에 햄북이는 매일매일 책 읽는 멋진 습관을 갖게 되었어! 📚✨\n\n책 속에는 신기한 모험이랑 재미있는 이야기가 가득하대! 우리 앞으로도 도서관에서 멋진 책들을 하나씩 펼쳐 보자. 넌 정말 최고의 독서 친구야! 👑🐹💛";
         const LOW_STAT_THRESHOLD = 20;
+        const TICK_INTERVAL_SEC = 10;
+
+        /* 연령별 주간 추천 도서 내재 풀 (주차당 2권씩 자동 순환) */
+        const CURATION_AGE_CATEGORIES = [
+            "유아(4세 이하)",
+            "미취학(5세~7세)",
+            "초등학교 저학년",
+            "초등학교 고학년"
+        ];
+
+        const EMBEDDED_CURATION_POOL = [
+            // 유아(4세 이하)
+            {
+                title: "까꿍! 아기 토끼 어디 숨었니?",
+                author: "김영진 글·그림",
+                publisher: "보림",
+                ageGroup: "유아(4세 이하)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3246669/32466696654.20230926084935.jpg",
+                review: "크고 선명한 색감과 반복되는 의성어·의태어로 까꿍 놀이를 즐기며 애착과 호기심을 키우는 그림책이에요."
+            },
+            {
+                title: "푹신푹신 구름 이불",
+                author: "서현 글·그림",
+                publisher: "사계절",
+                ageGroup: "유아(4세 이하)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_4711955/47119550618.20240418071055.jpg",
+                review: "잠자리에 들기 전 읽기 좋은 포근한 그림책으로, 따뜻한 색조가 마음을 편안하게 안정시켜 줍니다."
+            },
+            {
+                title: "아기 곰의 냠냠 사과",
+                author: "이수지 글·그림",
+                publisher: "비룡소",
+                ageGroup: "유아(4세 이하)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3246666/32466667794.20230926084919.jpg",
+                review: "빨갛고 동그란 사과를 한 입씩 베어 무는 과정을 리듬감 있게 담아낸 첫 그림책이에요."
+            },
+            {
+                title: "발가락이 간질간질",
+                author: "최숙희 글·그림",
+                publisher: "책읽는곰",
+                ageGroup: "유아(4세 이하)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_5164666/51646669622.20241127092318.jpg",
+                review: "발가락과 손가락 등 우리 몸의 부위를 짚어 보며 웃음을 자아내는 놀이 그림책이에요."
+            },
+
+            // 미취학(5세~7세)
+            {
+                title: "알사탕 제조법",
+                author: "백희나 글·그림",
+                publisher: "스토리보울",
+                ageGroup: "미취학(5세~7세)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_4711955/47119550618.20240418071055.jpg",
+                review: "마음의 소리를 들려주는 신비한 알사탕이 만들어지는 과정을 기발한 상상으로 풀어낸 이야기예요."
+            },
+            {
+                title: "고양이 해결사 깜냥 7: 꽁꽁 얼어붙은 겨울 숲을 녹여라!",
+                author: "홍민정 글 · 김재희 그림",
+                publisher: "창비",
+                ageGroup: "미취학(5세~7세)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_5164666/51646669622.20241127092318.jpg",
+                review: "겨울 숲의 작은 동물 친구들을 돕기 위해 출동하는 깜냥의 따뜻한 배려가 돋보이는 동화예요."
+            },
+            {
+                title: "만복이네 떡집",
+                author: "김리리 글 · 이승현 그림",
+                publisher: "비룡소",
+                ageGroup: "미취학(5세~7세)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3246666/32466667794.20230926084919.jpg",
+                review: "착한 마음을 담은 떡을 먹으며 달라지는 아이들의 이야기를 통해 나눔과 고마움을 배워요."
+            },
+            {
+                title: "구름 빵",
+                author: "백희나 글·그림",
+                publisher: "한솔수북",
+                ageGroup: "미취학(5세~7세)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3244102/32441026856.20230919125210.jpg",
+                review: "하늘을 두둥실 떠다니는 구름 빵을 먹고 아빠에게 빵을 전해 주러 가는 남매의 모험이에요."
+            },
+
+            // 초등학교 저학년
+            {
+                title: "고양이 해결사 깜냥 7: 꽁꽁 얼어붙은 겨울 숲을 녹여라!",
+                author: "홍민정 글 · 김재희 그림",
+                publisher: "창비",
+                ageGroup: "초등학교 저학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_5164666/51646669622.20241127092318.jpg",
+                review: "혼자 책 읽기에 재미를 붙이는 저학년이 상황을 관찰하고 지혜롭게 해결하는 힘을 기를 수 있어요."
+            },
+            {
+                title: "만복이네 떡집",
+                author: "김리리 글 · 이승현 그림",
+                publisher: "비룡소",
+                ageGroup: "초등학교 저학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3246666/32466667794.20230926084919.jpg",
+                review: "학교와 집에서 겪는 일상 속 고민과 친구와의 관계를 돌아보게 해 주는 흥미진진한 창작동화예요."
+            },
+            {
+                title: "알사탕 제조법",
+                author: "백희나 글·그림",
+                publisher: "스토리보울",
+                ageGroup: "초등학교 저학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_4711955/47119550618.20240418071055.jpg",
+                review: "말로 다 하지 못한 진심을 상상력으로 풀어낸 이야기로 감정의 결을 섬세하게 읽을 수 있어요."
+            },
+            {
+                title: "불편한 편의점",
+                author: "김호연 지음",
+                publisher: "나무옆의자",
+                ageGroup: "초등학교 저학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3244164/32441644864.20230926085106.jpg",
+                review: "동네 편의점을 중심으로 펼쳐지는 따뜻한 만남과 대화를 통해 이웃의 이야기를 듣는 태도를 배워요."
+            },
+
+            // 초등학교 고학년
+            {
+                title: "푸른 사자 와니니 7: 미래로 가는 길",
+                author: "이현 글 · 오윤화 그림",
+                publisher: "창비",
+                ageGroup: "초등학교 고학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_5087624/50876248618.20241016091933.jpg",
+                review: "자신의 자리와 역할을 고민하는 고학년에게 새로운 길 앞에서 함께 나아가는 용기를 전해 줘요."
+            },
+            {
+                title: "긴긴밤",
+                author: "루리 글·그림",
+                publisher: "문학동네",
+                ageGroup: "초등학교 고학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3243613/32436136976.20230927071329.jpg",
+                review: "어두운 밤을 지나 함께 걸어가는 두 존재의 여정을 통해 연대와 생명의 소중함을 깊이 사유하게 해요."
+            },
+            {
+                title: "시간을 파는 상점",
+                author: "김선영 지음",
+                publisher: "자음과모음",
+                ageGroup: "초등학교 고학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3244102/32441026856.20230919125210.jpg",
+                review: "선택의 무게와 시간의 소중함을 긴장감 있게 풀어내며 스스로 책임지는 힘을 생각해 보게 해요."
+            },
+            {
+                title: "우리가 빛의 속도로 갈 수 없다면",
+                author: "김초엽 지음",
+                publisher: "허블",
+                ageGroup: "초등학교 고학년",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3246669/32466696654.20230926084935.jpg",
+                review: "과학적 상상력 속에 담긴 따뜻한 시선으로 미래 사회와 타인의 삶을 바라보는 안목을 길러 줘요."
+            }
+        ];
+
+        /* 유명 동화 시그니처 매핑 (제목 정규화 기준) */
+        const FAIRYTALE_SIGNATURES = [
+            {
+                id: "little_prince",
+                svgId: "fairytale-sig-little-prince",
+                label: "달과 유리돔 장미",
+                keywords: ["어린왕자", "lepetitprince", "thelittleprince"]
+            },
+            {
+                id: "cinderella",
+                svgId: "fairytale-sig-cinderella",
+                label: "반짝이는 유리 구두",
+                keywords: ["신데렐라", "cinderella"]
+            },
+            {
+                id: "snow_white",
+                svgId: "fairytale-sig-snow-white",
+                label: "빨간 사과",
+                keywords: ["백설공주", "snowwhite"]
+            },
+            {
+                id: "three_pigs",
+                svgId: "fairytale-sig-three-pigs",
+                label: "튼튼한 벽돌집",
+                keywords: ["아기돼지삼형제", "세마리아기돼지", "threelittlepigs"]
+            },
+            {
+                id: "pinocchio",
+                svgId: "fairytale-sig-pinocchio",
+                label: "꼬깔모자 나무 인형",
+                keywords: ["피노키오", "pinocchio"]
+            },
+            {
+                id: "alice",
+                svgId: "fairytale-sig-alice",
+                label: "황금 회중시계",
+                keywords: ["이상한나라의앨리스", "앨리스", "aliceinwonderland"]
+            },
+            {
+                id: "little_mermaid",
+                svgId: "fairytale-sig-little-mermaid",
+                label: "진주 조개껍데기",
+                keywords: ["인어공주", "thelittlemermaid"]
+            },
+            {
+                id: "sun_moon",
+                svgId: "fairytale-sig-sun-moon",
+                label: "태양과 황금 동아줄",
+                keywords: ["해와달이된오누이", "해와달"]
+            }
+        ];
 
         let verifiedBookState = null;
         let currentCoverPreviewUrl = "";
+        let fetchedCurationPool = null;
+        let currentWeeklyCuration = [];
 
         function notifyRecognitionFailure(bubbleMsg = "다시 확인해 줘! 💦") {
             setScanLoading(false);
@@ -444,10 +893,13 @@
         
         let pet = {
             name: PET_DISPLAY_NAME,
+            userName: "",
+            userAge: null,
+            hasSeenInitialCuration: false,
             level: 1,         
-            hunger: 80,       
-            happiness: 80,    
-            energy: 80,       
+            hunger: 100,       
+            happiness: 100,    
+            energy: 100,       
             cleanliness: 100, 
             coins: 100,       
             ageSeconds: 0,    
@@ -457,7 +909,8 @@
             poopCount: 0,
             currentRoom: 'library',
             lastSavedTime: Date.now(), 
-            reviews: []       
+            reviews: [],
+            unlockedFairyTales: []
         };
 
         const stages = [
@@ -490,6 +943,354 @@
 
         let openCalendarDates = {};
         let periodicHintStep = 0;
+
+        /* =====================================================================
+           실행 직전 이름·나이 입력 및 주간 추천 도서 큐레이션 (주당 2권)
+           ===================================================================== */
+        function mapAgeToCurationCategory(ageNum) {
+            const n = Number(ageNum);
+            if (!n || n <= 4) return "유아(4세 이하)";
+            if (n <= 7) return "미취학(5세~7세)";
+            if (n <= 10) return "초등학교 저학년";
+            return "초등학교 고학년";
+        }
+
+        function getCurrentIsoWeekInfo() {
+            const now = new Date();
+            const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const day = monday.getDay();
+            const diffToMon = (day === 0 ? -6 : 1 - day);
+            monday.setDate(monday.getDate() + diffToMon);
+
+            const sunday = new Date(monday);
+            sunday.setDate(monday.getDate() + 6);
+
+            const tempDate = new Date(Date.UTC(monday.getFullYear(), monday.getMonth(), monday.getDate()));
+            const dayNum = tempDate.getUTCDay() || 7;
+            tempDate.setUTCDate(tempDate.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(tempDate.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((tempDate - yearStart) / 86400000) + 1) / 7);
+
+            const fmt = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+            return {
+                year: tempDate.getUTCFullYear(),
+                weekNo,
+                weekKey: `${tempDate.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`,
+                labelText: `${tempDate.getUTCFullYear()}년 ${weekNo}주차 (${fmt(monday)} ~ ${fmt(sunday)})`
+            };
+        }
+
+        function updateSetupAgeCategoryPreview() {
+            const ageVal = Number(document.getElementById('setup-user-age').value);
+            const badge = document.getElementById('setup-age-category-badge');
+            if (!ageVal || ageVal < 1) {
+                badge.innerText = "나이를 입력하면 맞춤 연령 단계가 표시돼요!";
+                return;
+            }
+            const cat = mapAgeToCurationCategory(ageVal);
+            badge.innerText = `맞춤 단계: ${cat} (매주 2권 추천)`;
+        }
+
+        async function confirmUserSetup() {
+            const nameVal = document.getElementById('setup-user-name').value.trim();
+            const ageVal = Number(document.getElementById('setup-user-age').value);
+
+            if (!nameVal) {
+                showMsg("이름을 입력해 줘!");
+                return;
+            }
+            if (!ageVal || ageVal < 1 || ageVal > 99) {
+                showMsg("1세 이상 올바른 나이를 입력해 줘!");
+                return;
+            }
+
+            pet.userName = nameVal;
+            pet.userAge = ageVal;
+            saveGameData();
+
+            document.getElementById('user-setup-overlay').classList.add('hidden');
+            await loadWeeklyCurationBooks();
+            updateUI(false);
+
+            if (!pet.hasSeenInitialCuration) {
+                pet.hasSeenInitialCuration = true;
+                saveGameData();
+                openCurationModal();
+            }
+        }
+
+        function sanitizeCurationImageUrl(rawUrl) {
+            if (!rawUrl || typeof rawUrl !== "string") return "";
+            let url = rawUrl.trim();
+            if (!url || url === "null" || url === "undefined") return "";
+            if (url.startsWith("//")) url = "https:" + url;
+            if (url.startsWith("http://")) url = url.replace(/^http:\/\//i, "https://");
+            return /^https?:\/\//i.test(url) ? url : "";
+        }
+
+        function inferCurationAgeGroup(rawText, fallbackIdx = 0) {
+            const text = String(rawText || "").toLowerCase();
+            if (text.includes("4세") || text.includes("영아") || text.includes("유아") || text.includes("0~3") || text.includes("까꿍")) {
+                return "유아(4세 이하)";
+            }
+            if (text.includes("5세") || text.includes("6세") || text.includes("7세") || text.includes("미취학") || text.includes("유치원")) {
+                return "미취학(5세~7세)";
+            }
+            if (text.includes("저학년") || text.includes("초등 1") || text.includes("초등 2") || text.includes("초등 3")) {
+                return "초등학교 저학년";
+            }
+            if (text.includes("고학년") || text.includes("초등 4") || text.includes("초등 5") || text.includes("초등 6") || text.includes("청소년")) {
+                return "초등학교 고학년";
+            }
+            return CURATION_AGE_CATEGORIES[fallbackIdx % CURATION_AGE_CATEGORIES.length];
+        }
+
+        function parseCurationItems(rawText) {
+            const trimmed = String(rawText || "").trim();
+            if (!trimmed) return [];
+
+            const normalizeCurationRecord = (item, idx) => {
+                const getField = (...keys) => {
+                    for (const k of keys) {
+                        if (item[k] !== undefined && item[k] !== null && String(item[k]).trim() !== "") {
+                            return String(item[k]).trim();
+                        }
+                        const lowerKey = Object.keys(item).find(ik => ik.toLowerCase() === k.toLowerCase());
+                        if (lowerKey && item[lowerKey] !== undefined && String(item[lowerKey]).trim() !== "") {
+                            return String(item[lowerKey]).trim();
+                        }
+                    }
+                    return "";
+                };
+
+                const title = stripTags(getField("title", "TITLE", "recomtitle", "bookTitle", "SUBJECT"));
+                if (!title) return null;
+
+                const author = stripTags(getField("creator", "author", "recomauthor", "AUTHOR", "writer"));
+                const publisher = stripTags(getField("publisher", "recompublisher", "PUBLISHER", "rights"));
+                const review = stripTags(getField("description", "recomconts", "recomConts", "contents", "DESCRIPTION", "abstract"))
+                    .replace(/\s+/g, " ")
+                    .trim();
+                const targetRaw = `${getField("audience", "target", "age", "subjectCategory", "description")} ${title}`;
+                const imageUrl = sanitizeCurationImageUrl(
+                    getField("image_object", "imageObject", "IMAGE_OBJECT", "coverUrl", "bookImg", "imgUrl", "thumbnail", "image")
+                );
+
+                return {
+                    title,
+                    author,
+                    publisher,
+                    ageGroup: inferCurationAgeGroup(targetRaw, idx),
+                    imageUrl,
+                    review: review || "어린이와 청소년의 발달 단계에 맞춰 사서가 엄선한 이번 주 추천 도서예요!"
+                };
+            };
+
+            if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+                const json = JSON.parse(trimmed);
+                const items =
+                    json?.response?.body?.items?.item ||
+                    json?.body?.items?.item ||
+                    json?.items ||
+                    json?.list ||
+                    (Array.isArray(json) ? json : []);
+                const list = Array.isArray(items) ? items : items ? [items] : [];
+                return list.map((it, idx) => normalizeCurationRecord(it, idx)).filter(Boolean);
+            }
+
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(trimmed, "text/xml");
+            const nodes = Array.from(xml.querySelectorAll("item, list, row"));
+            return nodes.map((node, idx) => {
+                const obj = {};
+                Array.from(node.children).forEach(child => {
+                    obj[child.tagName] = child.textContent;
+                });
+                return normalizeCurationRecord(obj, idx);
+            }).filter(Boolean);
+        }
+
+        async function fetchCurationFromEmbeddedService() {
+            if (Array.isArray(fetchedCurationPool) && fetchedCurationPool.length > 0) {
+                return fetchedCurationPool;
+            }
+
+            const baseUrl = (EMBEDDED_CONFIG.CURATION_ENDPOINT || "").trim();
+            const serviceKey = (EMBEDDED_CONFIG.CURATION_KEY || "").trim();
+            if (!baseUrl || !serviceKey) return [];
+
+            const encodedKey = /%[0-9A-Fa-f]{2}/.test(serviceKey) ? serviceKey : encodeURIComponent(serviceKey);
+            const targetUrl = `${baseUrl}?serviceKey=${encodedKey}&pageNo=1&numOfRows=32`;
+
+            const candidates = [
+                { url: targetUrl, unwrap: false },
+                { url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`, unwrap: false },
+                { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, unwrap: true }
+            ];
+
+            for (const cand of candidates) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 5000);
+                    const res = await fetch(cand.url, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (!res.ok) continue;
+
+                    let text = await res.text();
+                    if (cand.unwrap) {
+                        const wrapped = JSON.parse(text);
+                        text = wrapped.contents || "";
+                    }
+                    const items = parseCurationItems(text);
+                    if (items.length > 0) {
+                        fetchedCurationPool = items;
+                        return items;
+                    }
+                } catch (_) {
+                    // 다음 경로로 폴백
+                }
+            }
+            return [];
+        }
+
+        async function loadWeeklyCurationBooks() {
+            const targetCategory = mapAgeToCurationCategory(pet.userAge);
+            let pool = [];
+
+            try {
+                const remoteItems = await fetchCurationFromEmbeddedService();
+                pool = remoteItems.filter(b => b.ageGroup === targetCategory);
+            } catch (_) {}
+
+            if (pool.length < 2) {
+                pool = EMBEDDED_CURATION_POOL.filter(b => b.ageGroup === targetCategory);
+            }
+
+            const weekInfo = getCurrentIsoWeekInfo();
+            const totalPairs = Math.max(1, Math.ceil(pool.length / 2));
+            const pairIndex = ((weekInfo.weekNo - 1) % totalPairs + totalPairs) % totalPairs;
+            const startIdx = pairIndex * 2;
+
+            const selected = pool.slice(startIdx, startIdx + 2);
+            if (selected.length < 2 && pool.length >= 2) {
+                selected.push(pool[0]);
+            }
+
+            currentWeeklyCuration = selected.slice(0, 2);
+            return currentWeeklyCuration;
+        }
+
+        function isBookReviewed(bookTitle) {
+            const normTarget = normalizeText(bookTitle);
+            if (!normTarget || !Array.isArray(pet.reviews)) return false;
+            return pet.reviews.some(r => {
+                const normReviewed = normalizeText(r.title);
+                return normReviewed && (normReviewed === normTarget || normReviewed.includes(normTarget) || normTarget.includes(normReviewed));
+            });
+        }
+
+        function getNextUnreadCurationBook() {
+            if (!Array.isArray(currentWeeklyCuration) || currentWeeklyCuration.length === 0) {
+                return null;
+            }
+            for (let i = 0; i < currentWeeklyCuration.length; i++) {
+                if (!isBookReviewed(currentWeeklyCuration[i].title)) {
+                    return {
+                        index: i + 1,
+                        book: currentWeeklyCuration[i]
+                    };
+                }
+            }
+            return null;
+        }
+
+        function getCurationSpeechHtml() {
+            const nextUnread = getNextUnreadCurationBook();
+            if (!nextUnread) return null;
+            const userPrefix = pet.userName ? `${escapeHtml(pet.userName)}아, ` : "";
+            return `${userPrefix}${nextUnread.index}번 추천 책 「${escapeHtml(nextUnread.book.title)}」 읽고 싶어! 💡`;
+        }
+
+        function openCurationModal() {
+            renderCurationModalContent();
+            document.getElementById('curation-modal').classList.remove('hidden');
+            const dot = document.getElementById('curation-unread-dot');
+            if (dot) dot.classList.add('hidden');
+        }
+
+        function closeCurationModal() {
+            document.getElementById('curation-modal').classList.add('hidden');
+        }
+
+        function selectCurationBookForReview(index) {
+            const book = currentWeeklyCuration[index];
+            if (!book) return;
+
+            closeCurationModal();
+            if (pet.currentRoom !== 'library') {
+                changeRoom('library');
+            }
+            document.getElementById('book-title-input').value = book.title;
+            setSpeechBubbleHtml(`「${book.title}」 골랐구나! 감상문을 적어 줘! ✍️`);
+            document.getElementById('book-review-input').focus();
+        }
+
+        let openCurationReviews = {};
+
+        function toggleCurationReview(idx) {
+            openCurationReviews[idx] = !openCurationReviews[idx];
+            renderCurationModalContent();
+        }
+
+        function renderCurationModalContent() {
+            const targetCategory = mapAgeToCurationCategory(pet.userAge);
+            const userLabel = pet.userName ? `${pet.userName} (${pet.userAge}세)` : `${pet.userAge}세`;
+
+            document.getElementById('curation-week-subtitle').innerText =
+                `${userLabel} · ${targetCategory}`;
+
+            const listEl = document.getElementById('curation-books-list');
+            if (!currentWeeklyCuration || currentWeeklyCuration.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-400 italic text-center py-4">추천 도서를 준비하고 있어!</p>';
+                return;
+            }
+
+            listEl.innerHTML = currentWeeklyCuration.map((book, idx) => {
+                const done = isBookReviewed(book.title);
+                const isReviewOpen = Boolean(openCurationReviews[idx]);
+                const coverHtml = book.imageUrl
+                    ? `<img src="${escapeHtml(book.imageUrl)}" alt="${escapeHtml(book.title)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'w-12 h-16 rounded border-2 border-gray-800 bg-amber-200 flex items-center justify-center text-lg flex-shrink-0\\'>📖</div>'" class="w-12 h-16 object-cover rounded border-2 border-gray-800 flex-shrink-0 bg-white">`
+                    : `<div class="w-12 h-16 rounded border-2 border-gray-800 bg-amber-200 flex items-center justify-center text-lg flex-shrink-0">📖</div>`;
+
+                const metaLine = [book.author, book.publisher].filter(Boolean).join(' · ');
+
+                return `<div class="bg-white rounded-xl border-2 border-gray-800 p-2.5 space-y-2">
+                    <div class="flex items-start gap-2.5">
+                        ${coverHtml}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                <span class="inline-block bg-amber-300 border border-gray-800 rounded px-1.5 py-0.2 text-[9px] font-bold text-gray-900">${idx + 1}번 추천 도서</span>
+                                ${done
+                                    ? '<span class="text-[9px] font-bold text-emerald-700 bg-emerald-100 border border-emerald-700 rounded px-1.5 py-0.2">✅ 감상문 완료</span>'
+                                    : '<span class="text-[9px] font-bold text-amber-700">읽기 전</span>'}
+                            </div>
+                            <div class="text-xs font-bold text-gray-900 leading-snug">${escapeHtml(book.title)}</div>
+                            ${metaLine ? `<div class="text-[10px] text-gray-500 mt-0.5 truncate">${escapeHtml(metaLine)}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="border border-amber-300 rounded-lg overflow-hidden bg-amber-50/70">
+                        <button type="button" onclick="toggleCurationReview(${idx})" class="w-full flex justify-between items-center px-2.5 py-1.5 bg-amber-100/90 hover:bg-amber-200/80 text-[10px] font-bold text-amber-950 transition-colors cursor-pointer">
+                            <span>📝 추천사 보기</span>
+                            <span>${isReviewOpen ? '▲ 접기' : '▼ 펼치기'}</span>
+                        </button>
+                        ${isReviewOpen ? `<p class="text-[10px] text-gray-700 p-2 border-t border-amber-200 leading-relaxed bg-amber-50/90">${escapeHtml(book.review)}</p>` : ''}
+                    </div>
+                    <button type="button" onclick="selectCurationBookForReview(${idx})" class="w-full pixel-btn ${done ? 'bg-gray-200 hover:bg-gray-300' : 'bg-yellow-300 hover:bg-yellow-400'} text-gray-800 font-bold py-1.5 rounded-lg border-2 border-gray-800 text-[11px]">
+                        ${done ? '이 책 다시 감상문 쓰기 ✍️' : '이 책으로 감상문 쓰기 ✍️'}
+                    </button>
+                </div>`;
+            }).join('');
+        }
 
         /* =====================================================================
            사진찍기 / 올리기 / 직접 입력 -> 표제·저자·출판사 대조 및 추출 표제 검색
@@ -893,12 +1694,6 @@
             return partialTitleBook || null;
         }
 
-        /*
-           1) 바코드(ISBN)가 인식된 경우: ISBN 조회 결과 반환
-           2) 표제·저자·출판사가 모두 일치하는 도서 탐색
-           3) 표제·저자·출판사가 모두 일치하지 않으면 추출된 표제(extTitle)로 검색
-           4) 그래도 없으면 null 반환 -> "책을 직접 입력하거나 책 뒤에 바코드를 찍어줘!" 출력
-        */
         async function findMatchedBook(extracted) {
             const cleanIsbn = sanitizeIsbn(extracted.isbn || "");
             const extTitle = (extracted.title || "").trim();
@@ -943,7 +1738,6 @@
                     }
                 }
 
-                // 표제, 저자, 출판사 모두 일치하지 않으면 추출된 표제로 검색
                 return await searchByExtractedTitle(extTitle);
             }
 
@@ -979,11 +1773,36 @@
         }
 
         /* =====================================================================
+           유명 동화 시그니처 판별 및 침실 표시 로직
+           ===================================================================== */
+        function matchFairyTaleSignature(bookTitle) {
+            const normTitle = normalizeText(bookTitle);
+            if (!normTitle) return null;
+            return FAIRYTALE_SIGNATURES.find(tale =>
+                tale.keywords.some(kw => normTitle.includes(kw))
+            ) || null;
+        }
+
+        function unlockFairyTaleSignature(bookTitle) {
+            const matched = matchFairyTaleSignature(bookTitle);
+            if (!matched) return null;
+
+            if (!Array.isArray(pet.unlockedFairyTales)) {
+                pet.unlockedFairyTales = [];
+            }
+            if (!pet.unlockedFairyTales.includes(matched.id)) {
+                pet.unlockedFairyTales.push(matched.id);
+                return matched;
+            }
+            return null;
+        }
+
+        /* =====================================================================
            기존 햄북이 게임 상태 및 상호작용 로직
            ===================================================================== */
         function getLowStatCount() {
             const stats = [pet.hunger, pet.happiness, pet.energy, pet.cleanliness];
-            return stats.filter(val => val <= LOW_STAT_THRESHOLD).length;
+            return stats.filter(val => val < LOW_STAT_THRESHOLD).length;
         }
 
         function isGrowthPaused() {
@@ -1016,18 +1835,7 @@
         }
 
         function updateSurvivalTimeDisplay() {
-            const totalMinutes = Math.floor(pet.ageSeconds / 60);
-            const activeMinutes = Math.floor((pet.growthSeconds ?? pet.ageSeconds) / 60);
-            if (isGrowthPaused()) {
-                gameTimeDisplay.innerText = `생존: ${activeMinutes}분 (멈춤)`;
-                gameTimeDisplay.className = "text-[11px] font-bold text-rose-600";
-            } else {
-                gameTimeDisplay.innerText = `생존: ${activeMinutes}분`;
-                gameTimeDisplay.className = "text-[11px] text-gray-500";
-                if (totalMinutes > activeMinutes) {
-                    gameTimeDisplay.title = `전체 경과: ${totalMinutes}분`;
-                }
-            }
+            // 생존 시간은 화면에 명시하지 않고 내부 성장 타이머(10분당 성장)로만 관리
         }
 
         function getTodayDateString() {
@@ -1130,16 +1938,12 @@
                     const parsed = JSON.parse(savedData);
                     pet = { ...pet, ...parsed };
                     pet.name = PET_DISPLAY_NAME;
+                    if (!Array.isArray(pet.unlockedFairyTales)) pet.unlockedFairyTales = [];
                     if (pet.growthSeconds === undefined) pet.growthSeconds = pet.ageSeconds;
                     if (!pet.currentRoom) pet.currentRoom = 'library';
                     if (pet.isSleeping) pet.currentRoom = 'bedroom';
 
-                    const now = Date.now();
-                    const elapsedSeconds = Math.floor((now - pet.lastSavedTime) / 1000);
-
-                    if (elapsedSeconds > 5) {
-                        applyOfflineDecay(elapsedSeconds);
-                    }
+                    // 오프라인 상태에서는 생존 시간, 성장 시간, 에너지 및 모든 게이지가 일시 정지됨
                 } catch (e) {
                     console.error("데이터 로드 실패:", e);
                 }
@@ -1147,43 +1951,8 @@
         }
 
         function applyOfflineDecay(seconds) {
-            const ticks = Math.floor(seconds / 3);
-            if (ticks <= 0) return;
-
-            const wasPausedBeforeOffline = isGrowthPaused();
-
-            if (pet.isSleeping) {
-                pet.energy = Math.min(100, pet.energy + (ticks * 5));
-                pet.hunger = Math.max(0, pet.hunger - (ticks * 0.5));
-            } else {
-                pet.hunger = Math.max(0, pet.hunger - (ticks * 2));
-                pet.happiness = Math.max(0, pet.happiness - (ticks * 1));
-                pet.energy = Math.max(0, pet.energy - (ticks * 1.5));
-                pet.cleanliness = Math.max(0, pet.cleanliness - (ticks * 0.5));
-                
-                const additionalPoops = Math.min(3 - pet.poopCount, Math.floor(ticks * 0.05));
-                if (additionalPoops > 0) {
-                    pet.poopCount += additionalPoops;
-                    pet.cleanliness = Math.max(0, pet.cleanliness - (additionalPoops * 10));
-                }
-            }
-
-            pet.ageSeconds += seconds;
-            
-            if (!wasPausedBeforeOffline && !isGrowthPaused()) {
-                pet.growthSeconds += seconds;
-                let calculatedLevel = 1 + Math.floor(pet.growthSeconds / 600);
-                if (calculatedLevel > 4) calculatedLevel = 4;
-                if (calculatedLevel > pet.level) {
-                    const oldLevel = pet.level;
-                    pet.level = calculatedLevel;
-                    if (pet.level === 4 && oldLevel < 4) {
-                        setTimeout(triggerLevel4Ending, 100);
-                    }
-                }
-            }
-
-            showMsg(`오프라인 동안 시간이 흘렀어! 햄북이가 잘 기다리고 있었어!`);
+            // 오프라인 상태에서는 생존 시간과 게이지 변화를 진행하지 않고 정지 상태 유지
+            return;
         }
 
         function saveGameData() {
@@ -1202,12 +1971,10 @@
         const cleanVal = document.getElementById('clean-val');
 
         const coinDisplay = document.getElementById('coin-display');
-        const gameTimeDisplay = document.getElementById('game-time');
         const speechBubble = document.getElementById('speech-bubble');
         const characterWrapper = document.getElementById('character-wrapper');
         const roomContainer = document.getElementById('room-container');
         const roomEffect = document.getElementById('room-effect');
-        const poopZone = document.getElementById('poop-zone');
 
         const petMouth = document.getElementById('pet-mouth');
         const petStageDisplay = document.getElementById('pet-stage');
@@ -1264,6 +2031,14 @@
             document.getElementById('decor-model-3').style.display = uniqueCount >= 9 ? 'block' : 'none';
             document.getElementById('decor-model-4').style.display = uniqueCount >= 12 ? 'block' : 'none';
             document.getElementById('decor-model-5').style.display = uniqueCount >= 15 ? 'block' : 'none';
+
+            const unlockedSet = new Set(pet.unlockedFairyTales || []);
+            FAIRYTALE_SIGNATURES.forEach(tale => {
+                const el = document.getElementById(tale.svgId);
+                if (el) {
+                    el.style.display = unlockedSet.has(tale.id) ? 'block' : 'none';
+                }
+            });
         }
 
         function updateRoomUI() {
@@ -1285,6 +2060,13 @@
             document.getElementById('actions-kitchen').classList.toggle('hidden', room !== 'kitchen');
             document.getElementById('actions-library').classList.toggle('hidden', room !== 'library');
             document.getElementById('actions-bedroom').classList.toggle('hidden', room !== 'bedroom');
+
+            const curationBtn = document.getElementById('library-curation-btn');
+            curationBtn.classList.toggle('hidden', room !== 'library');
+            const curationDot = document.getElementById('curation-unread-dot');
+            if (curationDot) {
+                curationDot.classList.toggle('hidden', !getNextUnreadCurationBook());
+            }
 
             const calendarBtn = document.getElementById('library-calendar-btn');
             calendarBtn.classList.toggle('hidden', room !== 'library');
@@ -1318,28 +2100,31 @@
             clean: ["방이 살짝 지저분해요, 청소해 줘요! 🧹", "먼지가 날려요! 깨끗이 치워 줘요! ✨"]
         };
 
-        function gameTick() {
+        let lastCurationWeekKey = "";
+
+        async function gameTick() {
+            const weekInfo = getCurrentIsoWeekInfo();
+            if (pet.userAge && lastCurationWeekKey !== weekInfo.weekKey) {
+                lastCurationWeekKey = weekInfo.weekKey;
+                await loadWeeklyCurationBooks();
+            }
+
             if (pet.isSleeping) {
-                pet.energy = Math.min(100, pet.energy + 5);
-                pet.hunger = Math.max(0, pet.hunger - 1);
+                pet.hunger = Math.max(0, pet.hunger - 0.5);
             } else {
-                pet.hunger = Math.max(0, pet.hunger - 2);
-                pet.happiness = Math.max(0, pet.happiness - 1);
-                pet.energy = Math.max(0, pet.energy - 1.5);
+                pet.hunger = Math.max(0, pet.hunger - 1);
+                pet.happiness = Math.max(0, pet.happiness - 0.6);
+                pet.energy = Math.max(0, pet.energy - 0.8);
                 
-                if (Math.random() < 0.25 && pet.cleanliness > 20) {
-                    pet.cleanliness = Math.max(0, pet.cleanliness - 10);
-                    if (pet.cleanliness < 70 && pet.poopCount < 3) {
-                        pet.poopCount++;
-                        renderPoops();
-                    }
+                if (Math.random() < 0.15 && pet.cleanliness > 10) {
+                    pet.cleanliness = Math.max(0, pet.cleanliness - 5);
                 }
             }
 
-            pet.ageSeconds += 3;
+            pet.ageSeconds += TICK_INTERVAL_SEC;
 
             if (!isGrowthPaused()) {
-                pet.growthSeconds += 3;
+                pet.growthSeconds += TICK_INTERVAL_SEC;
                 let timeBasedLevel = 1 + Math.floor(pet.growthSeconds / 600);
                 if (timeBasedLevel > 4) timeBasedLevel = 4;
                 if (timeBasedLevel > pet.level) {
@@ -1507,11 +2292,14 @@
             } else {
                 petMouth.setAttribute("d", "M55,73 Q60,78 65,73");
                 if (!preserveBubble) {
-                    if (periodicHintStep % 3 === 1) {
+                    const curationSpeech = getCurationSpeechHtml();
+                    if (curationSpeech && periodicHintStep % 4 === 0) {
+                        speechBubble.innerHTML = curationSpeech;
+                    } else if (periodicHintStep % 4 === 1) {
                         speechBubble.innerText = "독서 감상문을 쓰면 코인을 준대! 🪙";
-                    } else if (periodicHintStep % 3 === 2) {
+                    } else if (periodicHintStep % 4 === 2) {
                         speechBubble.innerText = getBookCountMessage();
-                    } else if (Math.random() < 0.35) {
+                    } else if (Math.random() < 0.45) {
                         const roomDialogues = dialogues[pet.currentRoom];
                         speechBubble.innerHTML = roomDialogues[Math.floor(Math.random() * roomDialogues.length)];
                     }
@@ -1522,11 +2310,20 @@
         }
 
         function renderPoops() {
-            let html = '';
-            for (let i = 0; i < pet.poopCount; i++) {
-                html += '<span class="text-lg animate-bounce-short">🧹</span>';
-            }
-            poopZone.innerHTML = html;
+            // 빗자루 표시 제거됨
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('reset-confirm-modal').classList.remove('hidden');
+        }
+
+        function cancelGameReset() {
+            document.getElementById('reset-confirm-modal').classList.add('hidden');
+        }
+
+        function executeGameReset() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
         }
 
         function submitReview() {
@@ -1534,6 +2331,11 @@
             const reviewInput = document.getElementById('book-review-input');
             const title = titleInput.value.trim();
             const review = reviewInput.value.trim();
+
+            if (review.replace(/\s+/g, '') === '초기화해줘') {
+                openResetConfirmModal();
+                return;
+            }
 
             if (!title) {
                 showMsg(RETRY_GUIDE_MSG);
@@ -1563,6 +2365,8 @@
                     showMsg("이미 제일 높은 단계(LV.4)야!");
                 }
             }
+
+            const newlyUnlockedTale = unlockFairyTaleSignature(title);
 
             const dateKey = getTodayDateString();
             pet.reviews.unshift({
@@ -1596,13 +2400,20 @@
             resetBookVerification(true);
             reviewInput.value = '';
 
-            setSpeechBubbleHtml(`"${title}" 달력에 기록 완료! ${getBookCountMessage()}`);
+            const nextUnreadCuration = getNextUnreadCurationBook();
+            if (nextUnreadCuration) {
+                setSpeechBubbleHtml(`와아, 고마워! 다음엔 ${nextUnreadCuration.index}번 추천 책 「${escapeHtml(nextUnreadCuration.book.title)}」 읽고 싶어! 💡`);
+            } else {
+                setSpeechBubbleHtml(`"${escapeHtml(title)}" 달력에 기록 완료! ${getBookCountMessage()}`);
+            }
             triggerEffect("📅");
             updateUI(true);
             saveGameData();
 
             if (reachedLevel4) {
                 triggerLevel4Ending();
+            } else if (newlyUnlockedTale) {
+                showMsg(`🌙 "${title}" 동화 시그니처 [${newlyUnlockedTale.label}] 획득!\n침실에 가면 볼 수 있어! 🛏️✨`);
             } else if (newUniqueCount > prevUniqueCount && rewardNames[newUniqueCount]) {
                 showMsg(`🎁 우와! 서로 다른 책 ${newUniqueCount}권을 다 읽었어!\n침실에 [${rewardNames[newUniqueCount]}]이 생겼어! 🛏️✨`);
             }
@@ -1648,6 +2459,15 @@
             saveGameData();
         }
 
+        function sleepEnergyTick() {
+            if (!pet.isSleeping) return;
+            if (pet.energy < 100) {
+                pet.energy = Math.min(100, pet.energy + 5);
+                updateUI(true);
+                saveGameData();
+            }
+        }
+
         function sleepPet() {
             pet.isSleeping = !pet.isSleeping;
             if (pet.isSleeping) {
@@ -1666,7 +2486,6 @@
             }
             pet.cleanliness = 100;
             pet.poopCount = 0;
-            poopZone.innerHTML = '';
             pet.happiness = Math.min(100, pet.happiness + 10);
 
             setSpeechBubbleHtml("반짝반짝 깨끗해졌어! ✨");
@@ -1699,11 +2518,48 @@
             }, 1000);
         }
 
-        window.onload = function() {
+        window.onload = async function() {
             loadGameData();
-            updateUI(false);
-            setInterval(gameTick, 3000);
+            lastCurationWeekKey = getCurrentIsoWeekInfo().weekKey;
+
+            if (!pet.userName || !pet.userAge) {
+                updateUI(false);
+                document.getElementById('user-setup-overlay').classList.remove('hidden');
+            } else {
+                await loadWeeklyCurationBooks();
+                updateUI(false);
+                if (!pet.hasSeenInitialCuration) {
+                    pet.hasSeenInitialCuration = true;
+                    saveGameData();
+                    openCurationModal();
+                }
+            }
+            saveGameData();
+            setInterval(() => {
+                if (!document.hidden) {
+                    gameTick();
+                }
+            }, TICK_INTERVAL_SEC * 1000);
+            setInterval(() => {
+                if (!document.hidden) {
+                    sleepEnergyTick();
+                }
+            }, 1500);
         };
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                saveGameData();
+            } else {
+                pet.lastSavedTime = Date.now();
+                saveGameData();
+                updateUI(true);
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            saveGameData();
+        });
     </script>
 </body>
 </html>
