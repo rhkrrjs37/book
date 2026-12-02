@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>햄북이 프로그램 15</title>
+    <title>햄북이 프로그램 16</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Font: DungGeunMo for retro pixel vibe -->
@@ -182,7 +182,7 @@
                         <path d="M18,20 C17,34 25,54 42,74 C38,70 34,65 31,60 C21,45 17,31 18,20 Z" fill="#463f32"/>
                         <path d="M18,20 C46,20 74,42 84,70 C85,74 84,78 82,80 C70,48 44,26 18,20 Z" fill="#463f32"/>
                     </svg>
-                    <span>80%</span>
+                    <span>100%</span>
                 </span>
                 <span id="mini-happiness">⭐ 100%</span>
                 <span id="mini-energy">⚡ 100%</span>
@@ -456,8 +456,6 @@
                 </g>
             </svg>
 
-
-
             <!-- 캐릭터 본체 -->
             <div id="character-wrapper" class="relative flex flex-col items-center animate-float cursor-pointer z-20 mt-5" onclick="pokePet()">
                 
@@ -656,9 +654,9 @@
         };
 
         const RETRY_GUIDE_MSG = "책을 직접 입력하거나 책 뒤에 바코드를 찍어줘!";
-        const PROGRAM_VERSION = "햄북이 프로그램 15";
+        const PROGRAM_VERSION = "햄북이 프로그램 16";
         const PET_DISPLAY_NAME = "햄북이";
-        const STORAGE_KEY = 'LIBRARY_HAMSTER_HAMBUKI_V15';
+        const STORAGE_KEY = 'LIBRARY_HAMSTER_HAMBUKI_V16';
         const LEVEL4_ENDING_MSG = "와아, 정말 고마워! 🎉\n네가 같이 책을 읽어 주고 재미있는 감상문도 써 준 덕분에 햄북이는 매일매일 책 읽는 멋진 습관을 갖게 되었어! 📚✨\n\n책 속에는 신기한 모험이랑 재미있는 이야기가 가득하대! 우리 앞으로도 도서관에서 멋진 책들을 하나씩 펼쳐 보자. 넌 정말 최고의 독서 친구야! 👑🐹💛";
         const LOW_STAT_THRESHOLD = 20;
         const TICK_INTERVAL_SEC = 10;
@@ -890,28 +888,41 @@
                 <path d="M18,20 C46,20 74,42 84,70 C85,74 84,78 82,80 C70,48 44,26 18,20 Z" fill="#463f32"/>
             </svg>`;
         }
-        
-        let pet = {
-            name: PET_DISPLAY_NAME,
-            userName: "",
-            userAge: null,
-            hasSeenInitialCuration: false,
-            level: 1,         
-            hunger: 100,       
-            happiness: 100,    
-            energy: 100,       
-            cleanliness: 100, 
-            coins: 100,       
-            ageSeconds: 0,    
-            growthSeconds: 0,
-            isSleeping: false,
-            isSick: false,    
-            poopCount: 0,
-            currentRoom: 'library',
-            lastSavedTime: Date.now(), 
-            reviews: [],
-            unlockedFairyTales: []
-        };
+
+        function createInitialPetState() {
+            return {
+                name: PET_DISPLAY_NAME,
+                userName: "",
+                userAge: null,
+                hasSeenInitialCuration: false,
+                level: 1,
+                hunger: 100,
+                happiness: 100,
+                energy: 100,
+                cleanliness: 100,
+                coins: 100,
+                ageSeconds: 0,
+                growthSeconds: 0,
+                isSleeping: false,
+                isSick: false,
+                poopCount: 0,
+                currentRoom: 'library',
+                lastSavedTime: Date.now(),
+                reviews: [],
+                unlockedFairyTales: []
+            };
+        }
+
+        let pet = createInitialPetState();
+
+        function resetAllStatsToFull() {
+            pet.hunger = 100;
+            pet.happiness = 100;
+            pet.energy = 100;
+            pet.cleanliness = 100;
+            pet.isSick = false;
+            pet.poopCount = 0;
+        }
 
         const stages = [
             { level: 1, title: "LV.1 아기 햄스터" },
@@ -1006,6 +1017,7 @@
 
             pet.userName = nameVal;
             pet.userAge = ageVal;
+            resetAllStatsToFull();
             saveGameData();
 
             document.getElementById('user-setup-overlay').classList.add('hidden');
@@ -1933,20 +1945,28 @@
 
         function loadGameData() {
             const savedData = localStorage.getItem(STORAGE_KEY);
-            if (savedData) {
-                try {
-                    const parsed = JSON.parse(savedData);
-                    pet = { ...pet, ...parsed };
-                    pet.name = PET_DISPLAY_NAME;
-                    if (!Array.isArray(pet.unlockedFairyTales)) pet.unlockedFairyTales = [];
-                    if (pet.growthSeconds === undefined) pet.growthSeconds = pet.ageSeconds;
-                    if (!pet.currentRoom) pet.currentRoom = 'library';
-                    if (pet.isSleeping) pet.currentRoom = 'bedroom';
+            if (!savedData) {
+                pet = createInitialPetState();
+                resetAllStatsToFull();
+                return;
+            }
+            try {
+                const parsed = JSON.parse(savedData);
+                pet = { ...createInitialPetState(), ...parsed };
+                pet.name = PET_DISPLAY_NAME;
+                if (!Array.isArray(pet.unlockedFairyTales)) pet.unlockedFairyTales = [];
+                if (pet.growthSeconds === undefined) pet.growthSeconds = pet.ageSeconds;
+                if (!pet.currentRoom) pet.currentRoom = 'library';
+                if (pet.isSleeping) pet.currentRoom = 'bedroom';
 
-                    // 오프라인 상태에서는 생존 시간, 성장 시간, 에너지 및 모든 게이지가 일시 정지됨
-                } catch (e) {
-                    console.error("데이터 로드 실패:", e);
+                // 최초 실행(이름·나이 미입력 초기화 상태)에서는 게이지를 모두 100%로 보장
+                if (!pet.userName || !pet.userAge) {
+                    resetAllStatsToFull();
                 }
+            } catch (e) {
+                console.error("데이터 로드 실패:", e);
+                pet = createInitialPetState();
+                resetAllStatsToFull();
             }
         }
 
@@ -2323,6 +2343,9 @@
 
         function executeGameReset() {
             localStorage.removeItem(STORAGE_KEY);
+            pet = createInitialPetState();
+            resetAllStatsToFull();
+            updateUI(false);
             location.reload();
         }
 
@@ -2523,6 +2546,7 @@
             lastCurationWeekKey = getCurrentIsoWeekInfo().weekKey;
 
             if (!pet.userName || !pet.userAge) {
+                resetAllStatsToFull();
                 updateUI(false);
                 document.getElementById('user-setup-overlay').classList.remove('hidden');
             } else {
