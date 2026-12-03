@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>햄북이 프로그램 16</title>
+    <title>햄북이 프로그램 17</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Font: DungGeunMo for retro pixel vibe -->
@@ -91,7 +91,7 @@
                 </div>
                 <div>
                     <label for="setup-user-age" class="block text-[11px] font-bold text-gray-800 mb-1">나이 (세)</label>
-                    <input type="number" id="setup-user-age" min="1" max="19" placeholder="예: 8" oninput="updateSetupAgeCategoryPreview()" onkeypress="if(event.key==='Enter') confirmUserSetup()" class="w-full px-3 py-2 text-xs border-2 border-gray-800 rounded-xl bg-white text-gray-800 font-bold focus:outline-none">
+                    <input type="number" id="setup-user-age" min="1" max="99" placeholder="예: 8" oninput="updateSetupAgeCategoryPreview()" onkeypress="if(event.key==='Enter') confirmUserSetup()" class="w-full px-3 py-2 text-xs border-2 border-gray-800 rounded-xl bg-white text-gray-800 font-bold focus:outline-none">
                 </div>
                 <div id="setup-age-category-badge" class="bg-amber-200/80 border border-gray-800 rounded-lg px-2.5 py-1 text-[10px] font-bold text-amber-950 text-center">
                     나이를 입력하면 맞춤 연령 단계가 표시돼요!
@@ -457,10 +457,10 @@
             </svg>
 
             <!-- 캐릭터 본체 -->
-            <div id="character-wrapper" class="relative flex flex-col items-center animate-float cursor-pointer z-20 mt-5" onclick="pokePet()">
+            <div id="character-wrapper" class="relative flex flex-col items-center animate-float cursor-pointer z-20 mt-8" onclick="pokePet()">
                 
-                <!-- 말풍선 -->
-                <div id="speech-bubble" class="absolute -top-11 bg-white px-2.5 py-0.5 rounded-full border-2 border-gray-800 text-[11px] font-bold shadow-md whitespace-nowrap z-30 flex items-center gap-1">
+                <!-- 말풍선 (줄바꿈 및 잘림 방지 적용) -->
+                <div id="speech-bubble" class="absolute -top-11 bg-white px-2.5 py-1 rounded-2xl border-2 border-gray-800 text-[10px] font-bold shadow-md max-w-[235px] w-max text-center leading-snug whitespace-pre-line break-words z-30">
                     안녕! 같이 책 읽으러 가자! 📚
                 </div>
                 
@@ -654,19 +654,20 @@
         };
 
         const RETRY_GUIDE_MSG = "책을 직접 입력하거나 책 뒤에 바코드를 찍어줘!";
-        const PROGRAM_VERSION = "햄북이 프로그램 16";
+        const PROGRAM_VERSION = "햄북이 프로그램 17";
         const PET_DISPLAY_NAME = "햄북이";
-        const STORAGE_KEY = 'LIBRARY_HAMSTER_HAMBUKI_V16';
+        const STORAGE_KEY = 'LIBRARY_HAMSTER_HAMBUKI_V17';
         const LEVEL4_ENDING_MSG = "와아, 정말 고마워! 🎉\n네가 같이 책을 읽어 주고 재미있는 감상문도 써 준 덕분에 햄북이는 매일매일 책 읽는 멋진 습관을 갖게 되었어! 📚✨\n\n책 속에는 신기한 모험이랑 재미있는 이야기가 가득하대! 우리 앞으로도 도서관에서 멋진 책들을 하나씩 펼쳐 보자. 넌 정말 최고의 독서 친구야! 👑🐹💛";
         const LOW_STAT_THRESHOLD = 20;
         const TICK_INTERVAL_SEC = 10;
 
-        /* 연령별 주간 추천 도서 내재 풀 (주차당 2권씩 자동 순환) */
+        /* 연령별 주간 추천 도서 내재 풀 (15세 이상은 한 묶음으로 통합, 주차당 2권씩 자동 순환) */
         const CURATION_AGE_CATEGORIES = [
             "유아(4세 이하)",
             "미취학(5세~7세)",
             "초등학교 저학년",
-            "초등학교 고학년"
+            "초등학교 고학년",
+            "청소년·성인(15세 이상)"
         ];
 
         const EMBEDDED_CURATION_POOL = [
@@ -804,6 +805,40 @@
                 ageGroup: "초등학교 고학년",
                 imageUrl: "https://shopping-phinf.pstatic.net/main_3246669/32466696654.20230926084935.jpg",
                 review: "과학적 상상력 속에 담긴 따뜻한 시선으로 미래 사회와 타인의 삶을 바라보는 안목을 길러 줘요."
+            },
+
+            // 청소년·성인(15세 이상 통합 구간)
+            {
+                title: "우리가 빛의 속도로 갈 수 없다면",
+                author: "김초엽 지음",
+                publisher: "허블",
+                ageGroup: "청소년·성인(15세 이상)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3246669/32466696654.20230926084935.jpg",
+                review: "과학 기술과 인간관계의 온기를 섬세하게 엮어 낸 SF 단편집으로, 오늘의 삶을 다른 각도로 비춰 줍니다."
+            },
+            {
+                title: "긴긴밤",
+                author: "루리 글·그림",
+                publisher: "문학동네",
+                ageGroup: "청소년·성인(15세 이상)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3243613/32436136976.20230927071329.jpg",
+                review: "상실과 두려움을 건너 서로를 지탱하는 과정을 밀도 있게 그려 낸 짧은 장편소설입니다."
+            },
+            {
+                title: "불편한 편의점",
+                author: "김호연 지음",
+                publisher: "나무옆의자",
+                ageGroup: "청소년·성인(15세 이상)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3244164/32441644864.20230926085106.jpg",
+                review: "각기 다른 사연을 지닌 사람들의 교차를 유쾌하고 따뜻하게 담아낸 현대 소설입니다."
+            },
+            {
+                title: "시간을 파는 상점",
+                author: "김선영 지음",
+                publisher: "자음과모음",
+                ageGroup: "청소년·성인(15세 이상)",
+                imageUrl: "https://shopping-phinf.pstatic.net/main_3244102/32441026856.20230919125210.jpg",
+                review: "시간의 가치와 선택의 의미를 질문하며 스스로의 삶을 주체적으로 돌아보게 합니다."
             }
         ];
 
@@ -936,19 +971,19 @@
                 bgClass: "bg-orange-100",
                 decoLeft: "🍳 🧀 🥕",
                 decoRightHtml: `${getSeedSvgHtml("w-3 h-3")} 🍎 🍞`,
-                greetingHtml: `주방에선 해바라기 씨를 줄 수 있어요! ${getSeedSvgHtml("w-3.5 h-3.5")}`
+                greetingHtml: `주방에선 씨앗을 줄 수 있어! ${getSeedSvgHtml("w-3.5 h-3.5")}`
             },
             library: {
                 bgClass: "bg-amber-100",
                 decoLeft: "📚 📖 📗",
                 decoRightHtml: "📙 📚 📕",
-                greetingHtml: "표지나 뒷면 바코드를 찍거나 제목을 써 봐! 📚"
+                greetingHtml: "표지·바코드를 찍거나<br>제목을 써 봐! 📚"
             },
             bedroom: {
                 bgClass: "bg-indigo-100",
                 decoLeft: "🌙 ⭐ 🧸",
                 decoRightHtml: "🛏️ 💤 🕯️",
-                greetingHtml: "침실에선 재우거나 청소할 수 있어! 💤"
+                greetingHtml: "침실에선 자거나<br>청소할 수 있어! 💤"
             }
         };
 
@@ -956,14 +991,15 @@
         let periodicHintStep = 0;
 
         /* =====================================================================
-           실행 직전 이름·나이 입력 및 주간 추천 도서 큐레이션 (주당 2권)
+           실행 직전 이름·나이 입력 및 주간 추천 도서 큐레이션 (15세 이상 통합)
            ===================================================================== */
         function mapAgeToCurationCategory(ageNum) {
             const n = Number(ageNum);
             if (!n || n <= 4) return "유아(4세 이하)";
             if (n <= 7) return "미취학(5세~7세)";
             if (n <= 10) return "초등학교 저학년";
-            return "초등학교 고학년";
+            if (n <= 14) return "초등학교 고학년";
+            return "청소년·성인(15세 이상)";
         }
 
         function getCurrentIsoWeekInfo() {
@@ -1010,7 +1046,7 @@
                 showMsg("이름을 입력해 줘!");
                 return;
             }
-            if (!ageVal || ageVal < 1 || ageVal > 99) {
+            if (!ageVal || ageVal < 1 || ageVal > 120) {
                 showMsg("1세 이상 올바른 나이를 입력해 줘!");
                 return;
             }
@@ -1051,8 +1087,11 @@
             if (text.includes("저학년") || text.includes("초등 1") || text.includes("초등 2") || text.includes("초등 3")) {
                 return "초등학교 저학년";
             }
-            if (text.includes("고학년") || text.includes("초등 4") || text.includes("초등 5") || text.includes("초등 6") || text.includes("청소년")) {
+            if (text.includes("고학년") || text.includes("초등 4") || text.includes("초등 5") || text.includes("초등 6")) {
                 return "초등학교 고학년";
+            }
+            if (text.includes("15세") || text.includes("청소년") || text.includes("성인") || text.includes("일반")) {
+                return "청소년·성인(15세 이상)";
             }
             return CURATION_AGE_CATEGORIES[fallbackIdx % CURATION_AGE_CATEGORIES.length];
         }
@@ -1094,7 +1133,7 @@
                     publisher,
                     ageGroup: inferCurationAgeGroup(targetRaw, idx),
                     imageUrl,
-                    review: review || "어린이와 청소년의 발달 단계에 맞춰 사서가 엄선한 이번 주 추천 도서예요!"
+                    review: review || "연령대에 맞춰 사서가 엄선한 이번 주 추천 도서예요!"
                 };
             };
 
@@ -1216,11 +1255,18 @@
             return null;
         }
 
+        function formatBubbleTitle(title, maxLen = 12) {
+            const clean = String(title || '').trim();
+            if (clean.length <= maxLen) return escapeHtml(clean);
+            const mid = Math.ceil(clean.length / 2);
+            return `${escapeHtml(clean.slice(0, mid))}<br>${escapeHtml(clean.slice(mid))}`;
+        }
+
         function getCurationSpeechHtml() {
             const nextUnread = getNextUnreadCurationBook();
             if (!nextUnread) return null;
-            const userPrefix = pet.userName ? `${escapeHtml(pet.userName)}아, ` : "";
-            return `${userPrefix}${nextUnread.index}번 추천 책 「${escapeHtml(nextUnread.book.title)}」 읽고 싶어! 💡`;
+            const userPrefix = pet.userName ? `${escapeHtml(pet.userName)}아,<br>` : "";
+            return `${userPrefix}${nextUnread.index}번 추천 책 「${formatBubbleTitle(nextUnread.book.title)}」<br>읽고 싶어! 💡`;
         }
 
         function openCurationModal() {
@@ -1243,7 +1289,7 @@
                 changeRoom('library');
             }
             document.getElementById('book-title-input').value = book.title;
-            setSpeechBubbleHtml(`「${book.title}」 골랐구나! 감상문을 적어 줘! ✍️`);
+            setSpeechBubbleHtml(`「${formatBubbleTitle(book.title)}」 골랐구나!<br>감상문을 적어 줘! ✍️`);
             document.getElementById('book-review-input').focus();
         }
 
@@ -1379,7 +1425,7 @@
 
             document.getElementById('book-title-input').value = book.title;
 
-            setSpeechBubbleHtml(`"${book.title}" 바로 입력됐어! 감상문을 적어 줘! ✍️`);
+            setSpeechBubbleHtml(`"${formatBubbleTitle(book.title)}" 입력 완료!<br>감상문을 적어 줘! ✍️`);
             triggerEffect("📖");
             document.getElementById('book-review-input').focus();
         }
@@ -1762,7 +1808,7 @@
 
             resetBookVerification(true);
             setScanLoading(true, "책 표지나 뒷면 바코드를 읽고 있어...");
-            setSpeechBubbleHtml("음... 표지나 바코드를 살펴보는 중이야! 🔍");
+            setSpeechBubbleHtml("표지나 바코드를<br>살펴보는 중이야! 🔍");
 
             try {
                 const compressed = await compressImageToBase64(file);
@@ -1823,16 +1869,16 @@
 
         function getPrioritySpeechHtml() {
             if (pet.hunger <= LOW_STAT_THRESHOLD) {
-                return `꼬르륵... 배고파요! ${getSeedSvgHtml("w-3.5 h-3.5")}`;
+                return `꼬르륵... 배고파요!<br>씨앗 줘요! ${getSeedSvgHtml("w-3.5 h-3.5")}`;
             }
             if (pet.happiness <= LOW_STAT_THRESHOLD) {
-                return "같이 재미있는 책 읽고 싶어요! 📖";
+                return "같이 재미있는 책<br>읽고 싶어요! 📖";
             }
             if (pet.energy <= LOW_STAT_THRESHOLD) {
-                return "하아암... 포근히 자고 싶어요! 💤";
+                return "하아암... 포근히<br>자고 싶어요! 💤";
             }
             if (pet.cleanliness <= LOW_STAT_THRESHOLD) {
-                return "방이 살짝 지저분해요, 청소해 줘요! 🧹";
+                return "방이 살짝 지저분해요,<br>청소해 줘요! 🧹";
             }
             return null;
         }
@@ -1866,9 +1912,9 @@
         function getBookCountMessage() {
             const count = getUniqueBookCount();
             if (count === 0) {
-                return "아직 읽은 책이 0권이야! 첫 책을 읽어 보자! 📖";
+                return "아직 읽은 책이 0권이야!<br>첫 책을 읽어 보자! 📖";
             }
-            return `지금까지 읽은 책이 ${count}권이야! 멋지다! 📚`;
+            return `지금까지 읽은 책이<br>${count}권이야! 멋지다! 📚`;
         }
 
         function openCalendarModal() {
@@ -1938,7 +1984,7 @@
         }
 
         function triggerLevel4Ending() {
-            setSpeechBubbleHtml("와아! 덕분에 멋진 독서 습관이 생겼어! 📚👑");
+            setSpeechBubbleHtml("와아! 덕분에 멋진<br>독서 습관이 생겼어! 👑");
             triggerEffect("👑");
             showMsg(LEVEL4_ENDING_MSG);
         }
@@ -2104,20 +2150,41 @@
 
         const dialogues = {
             kitchen: [
-                `배고프면 해바라기 씨 줘요! ${getSeedSvgHtml("w-3.5 h-3.5")}`,
-                "주방에는 맛있는 씨앗이 가득해~",
-                "도서관 매점보다 여기가 좋아!"
+                `배고프면 씨앗 줘요! ${getSeedSvgHtml("w-3.5 h-3.5")}`,
+                "주방에는 맛있는<br>씨앗이 가득해~",
+                "도서관 매점보다<br>여기가 좋아!"
             ],
-            library: ["안녕! 같이 책 읽으러 가자! 📚", "표지나 뒷면 바코드를 찍거나 제목을 써 봐! 📚", "옆에 독서 감상문 달력을 눌러 봐! 📅", "독서 감상문을 쓰면 코인을 준대! 🪙"],
-            bedroom: ["방이 지저분하면 청소해 줘 ✨", "졸릴 땐 침실에서 푹 자야 해 💤", "책을 많이 읽으면 침실 선물이 생겨! 🏆"],
+            library: [
+                "안녕! 같이 책<br>읽으러 가자! 📚",
+                "표지·바코드를 찍거나<br>제목을 써 봐! 📚",
+                "옆에 독서 감상문<br>달력을 눌러 봐! 📅",
+                "감상문을 쓰면<br>코인을 준대! 🪙"
+            ],
+            bedroom: [
+                "방이 지저분하면<br>청소해 줘 ✨",
+                "졸릴 땐 침실에서<br>푹 자야 해 💤",
+                "책을 많이 읽으면<br>선물이 생겨! 🏆"
+            ],
             hungry: [
-                `꼬르륵... 배고파요! ${getSeedSvgHtml("w-3.5 h-3.5")}`,
-                `해바라기 씨 먹고 싶어요~ ${getSeedSvgHtml("w-3.5 h-3.5")}`
+                `꼬르륵... 배고파요!<br>씨앗 줘요! ${getSeedSvgHtml("w-3.5 h-3.5")}`,
+                `해바라기 씨<br>먹고 싶어요~ ${getSeedSvgHtml("w-3.5 h-3.5")}`
             ],
-            sleepy: ["하아암... 포근히 자고 싶어요! 💤", "꾸벅꾸벅... 잠이 쏟아져요... 💤"],
-            unhappy: ["같이 재미있는 책 읽고 싶어요! 📖", "심심해요! 도서관에서 책 읽어 줘요! 📚"],
-            sick: ["콜록콜록... 감기에 걸렸어 🤒", "몸이 으슬으슬... 아파 🤒"],
-            clean: ["방이 살짝 지저분해요, 청소해 줘요! 🧹", "먼지가 날려요! 깨끗이 치워 줘요! ✨"]
+            sleepy: [
+                "하아암... 포근히<br>자고 싶어요! 💤",
+                "꾸벅꾸벅... 잠이<br>쏟아져요... 💤"
+            ],
+            unhappy: [
+                "같이 재미있는 책<br>읽고 싶어요! 📖",
+                "심심해요! 도서관에서<br>책 읽어 줘요! 📚"
+            ],
+            sick: [
+                "콜록콜록... 감기에<br>걸렸어 🤒",
+                "몸이 으슬으슬...<br>아파 🤒"
+            ],
+            clean: [
+                "방이 살짝 지저분해요,<br>청소해 줘요! 🧹",
+                "먼지가 날려요!<br>깨끗이 치워 줘요! ✨"
+            ]
         };
 
         let lastCurationWeekKey = "";
@@ -2257,17 +2324,17 @@
                 roomContainer.className = "w-full h-56 bg-slate-900 rounded-2xl border-4 border-gray-800 relative flex flex-col items-center justify-center mb-3 overflow-hidden transition-colors duration-500";
                 roomEffect.innerHTML = '<span class="text-blue-200 animate-pulse text-xl font-bold">Z z z ...</span>';
                 petMouth.setAttribute("d", "M55,75 Q60,70 65,75");
-                characterWrapper.className = "relative flex flex-col items-center z-20 mt-5";
+                characterWrapper.className = "relative flex flex-col items-center z-20 mt-8";
                 if (priorityHtml) {
                     speechBubble.innerHTML = priorityHtml;
                 } else if (!preserveBubble) {
-                    speechBubble.innerText = "쿨쿨... 잘 자고 있어 💤";
+                    speechBubble.innerHTML = "쿨쿨...<br>잘 자고 있어 💤";
                 }
                 return;
             } else {
                 roomContainer.className = `w-full h-56 ${currentBg} rounded-2xl border-4 border-gray-800 relative flex flex-col items-center justify-center mb-3 overflow-hidden transition-colors duration-500`;
                 roomEffect.innerHTML = '';
-                characterWrapper.className = "relative flex flex-col items-center animate-float cursor-pointer z-20 mt-5";
+                characterWrapper.className = "relative flex flex-col items-center animate-float cursor-pointer z-20 mt-8";
             }
 
             if (priorityHtml) {
@@ -2316,9 +2383,9 @@
                     if (curationSpeech && periodicHintStep % 4 === 0) {
                         speechBubble.innerHTML = curationSpeech;
                     } else if (periodicHintStep % 4 === 1) {
-                        speechBubble.innerText = "독서 감상문을 쓰면 코인을 준대! 🪙";
+                        speechBubble.innerHTML = "감상문을 쓰면<br>코인을 준대! 🪙";
                     } else if (periodicHintStep % 4 === 2) {
-                        speechBubble.innerText = getBookCountMessage();
+                        speechBubble.innerHTML = getBookCountMessage();
                     } else if (Math.random() < 0.45) {
                         const roomDialogues = dialogues[pet.currentRoom];
                         speechBubble.innerHTML = roomDialogues[Math.floor(Math.random() * roomDialogues.length)];
@@ -2425,9 +2492,9 @@
 
             const nextUnreadCuration = getNextUnreadCurationBook();
             if (nextUnreadCuration) {
-                setSpeechBubbleHtml(`와아, 고마워! 다음엔 ${nextUnreadCuration.index}번 추천 책 「${escapeHtml(nextUnreadCuration.book.title)}」 읽고 싶어! 💡`);
+                setSpeechBubbleHtml(`고마워! 다음엔 ${nextUnreadCuration.index}번 책<br>「${formatBubbleTitle(nextUnreadCuration.book.title)}」 읽자! 💡`);
             } else {
-                setSpeechBubbleHtml(`"${escapeHtml(title)}" 달력에 기록 완료! ${getBookCountMessage()}`);
+                setSpeechBubbleHtml(`달력에 기록 완료!<br>${getBookCountMessage()}`);
             }
             triggerEffect("📅");
             updateUI(true);
@@ -2456,7 +2523,7 @@
             pet.hunger = Math.min(100, pet.hunger + 30);
             pet.happiness = Math.min(100, pet.happiness + 5);
             
-            setSpeechBubbleHtml(`오독오독! 해바라기 씨 진짜 맛있다~ ${getSeedSvgHtml("w-3.5 h-3.5")}😋`);
+            setSpeechBubbleHtml(`오독오독! 씨앗<br>진짜 맛있다~ ${getSeedSvgHtml("w-3.5 h-3.5")}😋`);
             triggerEffectHtml(getSeedSvgHtml("w-10 h-10"));
             updateUI(true);
             saveGameData();
@@ -2476,7 +2543,7 @@
             pet.energy = Math.max(0, pet.energy - 15);
             pet.hunger = Math.max(0, pet.hunger - 10);
 
-            setSpeechBubbleHtml(`재미있게 책 읽었어! (${getUniqueBookCount()}권) 📚`);
+            setSpeechBubbleHtml(`재미있게 책 읽었어!<br>(${getUniqueBookCount()}권) 📚`);
             triggerEffect("📖");
             updateUI(true);
             saveGameData();
@@ -2494,9 +2561,9 @@
         function sleepPet() {
             pet.isSleeping = !pet.isSleeping;
             if (pet.isSleeping) {
-                setSpeechBubbleHtml("쿨쿨... 잠자는 중이야 💤");
+                setSpeechBubbleHtml("쿨쿨...<br>잠자는 중이야 💤");
             } else {
-                setSpeechBubbleHtml("잘 잤다! 기분 최고야! ✨");
+                setSpeechBubbleHtml("잘 잤다!<br>기분 최고야! ✨");
             }
             updateUI(true);
             saveGameData();
@@ -2511,7 +2578,7 @@
             pet.poopCount = 0;
             pet.happiness = Math.min(100, pet.happiness + 10);
 
-            setSpeechBubbleHtml("반짝반짝 깨끗해졌어! ✨");
+            setSpeechBubbleHtml("반짝반짝<br>깨끗해졌어! ✨");
             triggerEffect("🫧");
             updateUI(true);
             saveGameData();
@@ -2521,7 +2588,7 @@
             if (pet.isSleeping) return;
             pet.happiness = Math.min(100, pet.happiness + 3);
             setSpeechBubbleHtml(Math.random() < 0.5
-                ? "간질간질~ 고마워! 😆"
+                ? "간질간질~<br>고마워! 😆"
                 : getBookCountMessage());
             updateUI(true);
             saveGameData();
